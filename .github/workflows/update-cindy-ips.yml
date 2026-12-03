@@ -1,0 +1,39 @@
+name: Update Cindy IPs
+
+on:
+  schedule:
+    # 04:00 UTC daily = 12:00 Beijing / 12:00 Singapore
+    - cron: "0 4 * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-cindy-ips
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Resolve domains and update ruleset
+        run: python scripts/update_cindy_ips.py
+
+      - name: Commit if changed
+        run: |
+          if git diff --quiet -- surge/cindy.list; then
+            echo "No IP changes, skipping commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add surge/cindy.list
+          git commit -m "chore: refresh Cindy server IPs ($(date -u +%F))" || exit 0
+          git push

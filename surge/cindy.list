@@ -29,9 +29,12 @@ IP-CIDR,8.222.152.122/32,no-resolve
 # 腾讯 EdgeOne 新加坡 (hotfix)
 IP-CIDR,43.168.152.146/32,no-resolve
 IP-CIDR,43.168.152.147/32,no-resolve
-IP-CIDR,43.175.119.223/32,no-resolve
+IP-CIDR,43.168.152.220/32,no-resolve
+IP-CIDR,43.168.157.16/32,no-resolve
+IP-CIDR,43.174.102.54/32,no-resolve
 IP-CIDR,43.174.127.245/32,no-resolve
-# 阿里云 OSS 新加坡 (对象存储, 含旧解析记录)
+IP-CIDR,43.175.119.223/32,no-resolve
+# 阿里云 OSS 新加坡 (对象存储)
 IP-CIDR,47.79.49.232/32,no-resolve
 IP-CIDR,47.245.63.50/32,no-resolve
 # 腾讯 EdgeOne 国内 (cindy.cn / cindy.com.cn)
