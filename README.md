@@ -1,0 +1,34 @@
+# proxy
+
+按应用分流的 Surge 规则集（RULE-SET / .list 格式）。
+
+## 规则集列表
+
+| 应用 | 订阅地址 | 说明 |
+|---|---|---|
+| Cindy | `https://raw.githubusercontent.com/mklsw/proxy/main/surge/cindy.list` | Cindy AI 助手全部自有服务域名与 IP |
+
+## 使用方法
+
+在 Surge 配置的 `[Rule]` 中引用（策略按需选择 DIRECT 或对应代理组）：
+
+```
+RULE-SET,https://raw.githubusercontent.com/mklsw/proxy/main/surge/cindy.list,DIRECT,update-interval=43200
+```
+
+## Cindy 服务架构（2026-12-02 实测）
+
+| 域名 | 用途 | 基础设施 | 位置 |
+|---|---|---|---|
+| chat.cindy.app | 聊天主通道 | 阿里云国际 ALB (ap-southeast-1) | 新加坡 |
+| device-link.cindy.app | 设备互联 | 同上 | 新加坡 |
+| auth.cindy.app | 登录鉴权 | 同上 | 新加坡 |
+| model-access.cindy.app | AI 模型调用统一入口 | 同上 | 新加坡 |
+| plugin.cindy.app | 插件市场 | 同上 | 新加坡 |
+| heartbeat.cindy.app | 心跳保活 | 同上 | 新加坡 |
+| hotfix.cindy.app | 热修复分发 | 腾讯 EdgeOne | 新加坡 |
+| cindy.cn / cindy.com.cn | 国内官网 | 腾讯 EdgeOne 国内 | 中国 |
+| cindy-sgp-prod-private.oss-ap-southeast-1.aliyuncs.com | 对象存储 | 阿里云 OSS | 新加坡 |
+
+> 采集方法：Surge 连接日志提取域名 → Surge DNS 解析获取 CNAME 链与真实 IP → GeoIP/whois 归属确认。
+> 第三方 AI 服务（Anthropic/OpenAI 等）流量经 model-access.cindy.app 转发，不在此列。
