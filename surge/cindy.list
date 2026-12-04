@@ -27,12 +27,20 @@ DOMAIN,cindy-sgp-prod-private.oss-ap-southeast-1.aliyuncs.com
 IP-CIDR,8.219.202.173/32,no-resolve
 IP-CIDR,8.222.152.122/32,no-resolve
 # 腾讯 EdgeOne 新加坡 (hotfix)
+IP-CIDR,43.168.119.137/32,no-resolve
 IP-CIDR,43.168.152.146/32,no-resolve
 IP-CIDR,43.168.152.147/32,no-resolve
 IP-CIDR,43.168.152.220/32,no-resolve
 IP-CIDR,43.168.157.16/32,no-resolve
 IP-CIDR,43.174.102.54/32,no-resolve
 IP-CIDR,43.174.127.245/32,no-resolve
+IP-CIDR,43.174.143.188/32,no-resolve
+IP-CIDR,43.174.143.238/32,no-resolve
+IP-CIDR,43.174.143.246/32,no-resolve
+IP-CIDR,43.174.172.204/32,no-resolve
+IP-CIDR,43.174.172.205/32,no-resolve
+IP-CIDR,43.174.172.214/32,no-resolve
+IP-CIDR,43.174.172.230/32,no-resolve
 IP-CIDR,43.175.119.223/32,no-resolve
 # 阿里云 OSS 新加坡 (对象存储)
 IP-CIDR,47.79.49.232/32,no-resolve
