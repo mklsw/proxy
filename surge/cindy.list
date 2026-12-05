@@ -34,6 +34,7 @@ IP-CIDR,43.168.152.220/32,no-resolve
 IP-CIDR,43.168.157.16/32,no-resolve
 IP-CIDR,43.174.102.54/32,no-resolve
 IP-CIDR,43.174.127.245/32,no-resolve
+IP-CIDR,43.174.128.66/32,no-resolve
 IP-CIDR,43.174.143.188/32,no-resolve
 IP-CIDR,43.174.143.238/32,no-resolve
 IP-CIDR,43.174.143.246/32,no-resolve
