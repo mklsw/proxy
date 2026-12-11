@@ -55,6 +55,8 @@ function shortNet() {
     return `WiFi(${s})`;
   }
   if (cell.radio) {
+    const r = cell.radio.toUpperCase();
+    if (r === "NR" || r === "NRNSA" || r === "5G-NR") return "5G";
     return cell.radio.replace(/-NR$/i, "");
   }
   return "LAN";
