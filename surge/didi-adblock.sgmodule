@@ -1,12 +1,13 @@
 #!name=滴滴出行去广告
-#!desc=移除滴滴出行开屏/弹窗/横幅推广，精简底栏与我的页面（移除钱包与下方营销卡片；纯原生规则与 jq，无远程脚本；已补全 MITM 域名、阻断 QUIC 并移除过宽裸 IP 段）。
+#!desc=2026 新版滴滴出行去广告与界面精简（纯原生规则与 jq，无远程脚本）：关闭 rootca_pin/sni_list 防绕过、阻断 QUIC 与内置直连 IP、清空首页推广/活动/弹窗、精简底栏与「我的」页面（不含钱包）。
 #!category=mklsw
 #!openUrl=https://apps.apple.com/app/id554499054
 #!date=2026-12-11
 
 [Rule]
-# === 拦截滴滴私有长连接、广告追踪、自有 HTTPDNS 与 QUIC（确保回退标准 HTTPS 命中 MITM） ===
+# === 1. 拦截滴滴私有长连接、广告追踪、自有 HTTPDNS 与 QUIC ===
 DOMAIN,gwp.xiaojukeji.com,REJECT,extended-matching
+DOMAIN,gwpgz.diditaxi.com.cn,REJECT,extended-matching
 DOMAIN,hd.xiaojukeji.com,REJECT,extended-matching
 DOMAIN,adtrack.xiaojukeji.com,REJECT,extended-matching
 AND,((DOMAIN-SUFFIX,diditaxi.com.cn,extended-matching),(PROTOCOL,QUIC)),REJECT-NO-DROP
@@ -16,38 +17,76 @@ AND,((IP-ASN,45090,no-resolve),(DEST-PORT,25641),(PROTOCOL,TCP)),REJECT
 AND,((IP-ASN,55990,no-resolve),(DEST-PORT,25641),(PROTOCOL,TCP)),REJECT
 AND,((IP-ASN,63646,no-resolve),(DEST-PORT,25641),(PROTOCOL,TCP)),REJECT
 
+# === 2. 拦截滴滴客户端内置直连 IP（精准 /32，逼客户端回退域名 HTTPS 命中 MITM，避免宽泛 IP 段 MITM） ===
+IP-CIDR,113.46.225.8/32,REJECT,no-resolve
+IP-CIDR,113.46.225.9/32,REJECT,no-resolve
+IP-CIDR,116.85.1.0/32,REJECT,no-resolve
+IP-CIDR,116.85.1.17/32,REJECT,no-resolve
+IP-CIDR,116.85.1.22/32,REJECT,no-resolve
+IP-CIDR,116.85.2.15/32,REJECT,no-resolve
+IP-CIDR,116.85.3.25/32,REJECT,no-resolve
+IP-CIDR,116.85.3.37/32,REJECT,no-resolve
+IP-CIDR,120.234.72.27/32,REJECT,no-resolve
+IP-CIDR,120.241.142.12/32,REJECT,no-resolve
+IP-CIDR,120.241.142.13/32,REJECT,no-resolve
+IP-CIDR,120.241.143.6/32,REJECT,no-resolve
+IP-CIDR,120.241.143.11/32,REJECT,no-resolve
+IP-CIDR,120.241.143.129/32,REJECT,no-resolve
+IP-CIDR,120.241.143.131/32,REJECT,no-resolve
+IP-CIDR,123.207.209.39/32,REJECT,no-resolve
+IP-CIDR,123.207.209.60/32,REJECT,no-resolve
+IP-CIDR,139.199.240.12/32,REJECT,no-resolve
+IP-CIDR,139.199.240.15/32,REJECT,no-resolve
+IP-CIDR,139.199.244.6/32,REJECT,no-resolve
+IP-CIDR,139.199.244.7/32,REJECT,no-resolve
+IP-CIDR,157.122.213.3/32,REJECT,no-resolve
+IP-CIDR,157.255.76.17/32,REJECT,no-resolve
+IP-CIDR,157.255.76.19/32,REJECT,no-resolve
+IP-CIDR,162.14.157.2/32,REJECT,no-resolve
+IP-CIDR,162.14.157.24/32,REJECT,no-resolve
+
 [Body Rewrite]
-# 首页底栏（仅保留首页、我的）与金刚区精简
-http-response-jq ^https:\/\/conf\.diditaxi\.com\.cn\/homepage\/v\d+\/core(?:\?|$) 'if (.data?.disorder_cards?.bottom_nav_list?.data? | type) == "array" then .data.disorder_cards.bottom_nav_list.data |= map(select(.id? == "home_page" or .id? == "user_center")) else . end | if (.data?.order_cards?.nav_list_card?.data? | type) == "array" then .data.order_cards.nav_list_card.data |= map(select(.nav_id? == "dache_anycar" or .nav_id? == "carmate" or .nav_id? == "driverservice" or .nav_id? == "zhandianbashi" or .nav_id? == "yuancheng" or .nav_id? == "pincheche" or .nav_id? == "bike" or .nav_id? == "special_ride" or .nav_id? == "nav_more_v3")) else . end'
-# 首页营销卡片、横幅、车主挂件等移除（合并为单次 JSON 处理）
-http-response-jq ^https:\/\/conf\.diditaxi\.com\.cn\/homepage\/v\d+\/other\/fast(?:\?|$) 'if (.data? | type) == "object" then (if (.data.disorder_cards? | type) == "object" then .data.disorder_cards |= (del(.communicate_card, .not_login_bottom_bar, .riding_code_card) | if (.car_icon?.data? | type) == "object" then del(.car_icon.data.icon_info_new_agreement) else . end) else . end | if (.data.order_cards? | type) == "object" then .data.order_cards |= del(.car_owner_widget_card, .marketing_card, .super_banner_card) else . end) else . end'
-# 「我的」页面极致精简：仅保留个人信息、订单栏、工具栏（移除钱包、省钱套餐、底部营销/车主服务大卡；兼容 v5/v6 及带 query 参数）
+# 关闭 2026 新版 SSL Pinning / SNI 绕过开关与代驾私有 TCP 加密开关
+http-response-jq ^https:\/\/as\.xiaojukeji\.com\/ep\/as\/toggles(?:\?|$) 'if (.data? | type) == "array" then .data |= map(select(.name? != "isUseNetConnectivity") | (if (.name? | IN("daijia_journey_new_tcp_switch","daijia_tcp_init","daijia_tcp_msg_encrypt","daijia_tcp_site_info","daijia_tcp_site_report")) then .allow = false else . end) | (if (.assign?.args? | type) == "object" then .assign.args.rootca_pin = 0 | .assign.args.sni_list = {} else . end)) else . end'
+# 首页底栏（仅保留首页、我的）、顶栏与金刚区精简
+http-response-jq ^https:\/\/conf\.diditaxi\.com\.cn\/homepage\/v\d+\/core(?:\?|$) 'if (.data?.disorder_cards?.bottom_nav_list?.data? | type) == "array" then .data.disorder_cards.bottom_nav_list.data |= map(select(.id? == "home_page" or .id? == "user_center")) else . end | if (.data?.disorder_cards?.top_nav_list?.data?.top_nav_info? | type) == "array" then .data.disorder_cards.top_nav_list.data.top_nav_info |= map(select(.nav_id? == "chu_xing" or .nav_id? == "freight_cargo")) else . end | if (.data?.order_cards?.nav_list_card?.data? | type) == "array" then .data.order_cards.nav_list_card.data |= map(select(.nav_id? == "dache_anycar" or .nav_id? == "carmate" or .nav_id? == "driverservice" or .nav_id? == "zhandianbashi" or .nav_id? == "yuancheng" or .nav_id? == "pincheche" or .nav_id? == "bike" or .nav_id? == "special_ride" or .nav_id? == "nav_more_v3")) else . end'
+# 首页营销卡片区（整个 order_cards）、猜你想去、场景推广、横幅、车主挂件等移除
+http-response-jq ^https:\/\/conf\.diditaxi\.com\.cn\/homepage\/v\d+\/other\/fast(?:\?|$) 'if (.data? | type) == "object" then del(.data.order_cards) | (if (.data.disorder_cards? | type) == "object" then .data.disorder_cards |= (del(.communicate_card, .not_login_bottom_bar, .riding_code_card, .guess_card, .scene_list_card) | if (.car_icon?.data? | type) == "object" then del(.car_icon.data.icon_info_new_agreement) else . end) else . end) else . end'
+# 首页海外版横幅移除
+http-response-jq ^https:\/\/conf\.diditaxi\.com\.cn\/homepage\/v\d+\/oversea\/layout(?:\?|$) 'if (.data?.instances? | type) == "object" then del(.data.instances.oversea_main_banner) else . end'
+# 「我的」页面极致精简：仅保留个人信息、订单栏、工具栏（移除钱包、省钱套餐与底部营销/车主服务大卡）
 http-response-jq ^https:\/\/common\.diditaxi\.com\.cn\/common\/v\d+\/usercenter\/layout(?:\?|$) 'if (.data?.instances? | type) == "object" then .data.instances |= with_entries(select(.key | IN("center_base_info_card", "center_order_related_card", "center_tool_card"))) else . end'
-# 「我的」页面兼容旧/备用 me 接口：移除钱包与推广卡片
+# 「我的」页面兼容 me 接口：移除钱包与推广卡片
 http-response-jq ^https:\/\/common\.diditaxi\.com\.cn\/common\/v\d+\/usercenter\/me(?:\?|$) 'if (.data?.cards? | type) == "array" then .data.cards |= map(select((.tag? != "wallet") and ((.title? | IN("天天领福利", "金融服务", "更多服务", "省钱套餐", "车主服务")) | not))) else . end'
-# 打车首页布局精简
-http-response-jq ^https:\/\/api\.udache\.com\/gulfstream\/porsche\/v\d+\/dache_homepage_layout(?:\?|$) 'if (.data?.instances? | type) == "object" then .data.instances |= (to_entries | map(select(.key | test("feed_back_|dache_main_member|order_container_|dache_main_core_icon|dache_main_card_"))) | from_entries) else . end'
-# 行程中页面去推广卡片
+# 行程列表清理推广参数
+http-response-jq ^https:\/\/common\.diditaxi\.com\.cn\/user_common\/itineraryList(?:\?|$) 'if (.data?.tab_nav? | type) == "array" then .data.tab_nav |= map(if type == "object" then del(.tab_param) else . end) else . end'
+# 打车首页、行程中、支付完成页与场景列表精简
+http-response-jq ^https:\/\/api\.udache\.com\/gulfstream\/porsche\/v\d+\/dache_homepage_layout(?:\?|$) 'if (.data?.instances? | type) == "object" then .data.instances |= (to_entries | map(select(.key | test("feed_back_|dache_main_member|order_container_|dache_main_card_"))) | from_entries) else . end'
 http-response-jq ^https:\/\/api\.udache\.com\/gulfstream\/passenger-center\/v\d+\/other\/pInTripLayout(?:\?|$) 'if (.data?.order_components? | type) == "array" then .data.order_components |= map(select(.name? != "passenger_common_casper" and .name? != "xp-card")) else . end'
-# 顺风车首页精简
+http-response-jq ^https:\/\/api\.udache\.com\/gulfstream\/passenger-center\/v\d+\/bronze\/pEndTripPaidLayout(?:\?|$) 'if (.data?.layout?.order? | type) == "array" then .data.layout.order -= ["finish-evaluate-01","question-end-card_finish_1","evaluate-card_finish_1","xp-card-swiper-banner_finish_1","package-pay-card_finish_1"] else . end'
+http-response-jq ^https:\/\/api\.udache\.com\/gulfstream\/pre-sale\/v\d+\/other\/pGetSceneList(?:\?|$) 'if (.data?.scene_list? | type) == "array" then .data.scene_list |= map(select(.text? != "优惠商城")) else . end | if (.data?.show_data? | type) == "array" then .data.show_data |= map(if (.scene_ids? | type) == "array" then .scene_ids |= map(select(. != "scene_coupon_mall")) else . end) else . end'
+# 顺风车、拼车乐、城际/站点巴士精简
 http-response-jq ^https:\/\/api\.udache\.com\/gulfstream\/porsche\/v\d+\/pSFCHomePage(?:\?|$) 'if (.data? | type) == "object" then .data = ({hot_route_info: .data.hot_route_info, legal_info: .data.legal_info} + (if (.data.tab_list? | type) == "array" then {tab_list: (.data.tab_list | map(select(.tab_id? == "passenger")))} else {} end)) else . end'
-# 城际/站点巴士页面精简
+http-response-jq ^https:\/\/api\.udache\.com\/gulfstream\/porsche\/v\d+\/SFCHomeTab(?:\?|$) 'if (.data?.tab_list? | type) == "array" then .data.tab_list |= map(select(.tab_id? == "passenger" or .tab_id? == "driver")) else . end'
+http-response-jq ^https:\/\/api\.udache\.com\/gulfstream\/porsche\/v\d+\/bronze\/pinchengle_homepage_layout(?:\?|$) 'if (.data?.instances? | type) == "object" then .data.instances |= with_entries(select(.key | IN("dacheanycar-certificates-1", "main-card-1", "map-1", "nav-1", "tool-container-1"))) else . end'
 http-response-jq ^https:\/\/api\.udache\.com\/intercity\/ticket\/api\/v\d+\/core\/getFullPageInfoLayout(?:\?|$) 'if (.data?.disorder_components? | type) == "array" then .data.disorder_components |= map(select(.name? == "history_order_card" or .name? == "inprogress_order_card" or .name? == "station_calendar" or .name? == "main_card_v2" or .name? == "user_history_order")) else . end'
-# 代驾广告过滤（兼容 URL 带或不带 :443）
+# 代驾与青桔单车广告/弹窗过滤（兼容 URL 带或不带 :443）
 http-response-jq ^https:\/\/daijia\.kuaidadi\.com(?::443)?\/gateway\? 'if (.data? | type) == "object" then .data |= (del(.variantInfo) | with_entries(select((.value? | type) != "object" or .value.isAd? != 1))) else . end'
-# 青桔单车首页弹窗过滤（兼容 URL 带或不带 :443）
 http-response-jq ^https:\/\/htwkop\.xiaojukeji\.com(?::443)?\/gateway\? 'if (.data? | type) == "object" then .data |= del(."didi-bike-homepage-popup", .variantInfo) else . end'
-# 关闭代驾私有 TCP 加密开关
-http-response-jq ^https:\/\/as\.xiaojukeji\.com\/ep\/as\/toggles\? 'if (.data? | type) == "array" then .data |= map(if (.name? | IN("daijia_journey_new_tcp_switch","daijia_tcp_init","daijia_tcp_msg_encrypt","daijia_tcp_site_info","daijia_tcp_site_report")) then .allow = false else . end) else . end'
+# 地图推荐目的地移除
+http-response-jq ^https:\/\/poi\.map\.xiaojukeji\.com\/mapapi\/(?:startinfo|poiinfo)\? 'if type == "object" then del(.rec_destination) else . end'
 
 [Map Local]
-# 活动弹窗、信息流、慢加载推广、地图推荐本地返回空 JSON
-^https:\/\/res\.xiaojukeji\.com\/resapi\/activity\/mget data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+# 活动弹窗、悬浮广告、慢加载福利、信息流、推荐与货运/单车/代驾推广本地返回空 JSON
+^https:\/\/res\.xiaojukeji\.com\/resapi\/activity\/(?:mget|xpget|getMulti) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
 ^https:\/\/lion\.didialift\.com\/broker\/\? data-type=text data="{}" status-code=200 header="Content-Type:application/json"
 ^https:\/\/conf\.diditaxi\.com\.cn\/homepage\/v\d+\/other\/slow(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
 ^https:\/\/ct\.xiaojukeji\.com\/agent\/v3\/feeds\? data-type=text data="{}" status-code=200 header="Content-Type:application/json"
 ^https:\/\/conf\.diditaxi\.com\.cn\/dynamic\/conf data-type=text data="{}" status-code=200 header="Content-Type:application/json"
 ^https:\/\/poi\.map\.xiaojukeji\.com\/mapapi\/recommend\? data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+^https:\/\/daijia\.kuaidadi\.com(?::443)?\/gateway\?api=(?:prado\.cms\.delivery\.batch|prado\.cms\.AggregateDeliveryRemoteService\.aggregateDelivery|lj\.c\.p\.queryLevelAndRightsStatus|lj\.cos\.p\.popup) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+^https:\/\/htwkop-st\.xiaojukeji\.com\/gateway\?api=cms\.htw\.delivery\.batch data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+^https:\/\/freight\.xiaojukeji\.com\/gateway\?api=freight\.d\.core\.multiDisplayV\d data-type=text data="{}" status-code=200 header="Content-Type:application/json"
 
 [MITM]
-hostname = %APPEND% as.xiaojukeji.com, common.diditaxi.com.cn, conf.diditaxi.com.cn, lion.didialift.com, api.udache.com, ct.xiaojukeji.com, res.xiaojukeji.com, daijia.kuaidadi.com, htwkop.xiaojukeji.com, poi.map.xiaojukeji.com
+hostname = %APPEND% as.xiaojukeji.com, common.diditaxi.com.cn, conf.diditaxi.com.cn, lion.didialift.com, api.udache.com, ct.xiaojukeji.com, res.xiaojukeji.com, daijia.kuaidadi.com, htwkop.xiaojukeji.com, htwkop-st.xiaojukeji.com, freight.xiaojukeji.com, poi.map.xiaojukeji.com
