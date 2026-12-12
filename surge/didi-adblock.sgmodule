@@ -18,6 +18,7 @@ AND,((IP-ASN,55990,no-resolve),(DEST-PORT,25641),(PROTOCOL,TCP)),REJECT
 AND,((IP-ASN,63646,no-resolve),(DEST-PORT,25641),(PROTOCOL,TCP)),REJECT
 
 # === 2. 拦截滴滴客户端内置直连 IP（精准 /32，逼客户端回退域名 HTTPS 命中 MITM，避免宽泛 IP 段 MITM） ===
+IP-CIDR,112.53.55.225/32,REJECT,no-resolve
 IP-CIDR,113.46.225.8/32,REJECT,no-resolve
 IP-CIDR,113.46.225.9/32,REJECT,no-resolve
 IP-CIDR,116.85.1.0/32,REJECT,no-resolve
@@ -37,6 +38,7 @@ IP-CIDR,123.207.209.39/32,REJECT,no-resolve
 IP-CIDR,123.207.209.60/32,REJECT,no-resolve
 IP-CIDR,139.199.240.12/32,REJECT,no-resolve
 IP-CIDR,139.199.240.15/32,REJECT,no-resolve
+IP-CIDR,139.199.240.84/32,REJECT,no-resolve
 IP-CIDR,139.199.244.6/32,REJECT,no-resolve
 IP-CIDR,139.199.244.7/32,REJECT,no-resolve
 IP-CIDR,157.122.213.3/32,REJECT,no-resolve
@@ -77,8 +79,9 @@ http-response-jq ^https:\/\/htwkop\.xiaojukeji\.com(?::443)?\/gateway\? 'if (.da
 http-response-jq ^https:\/\/poi\.map\.xiaojukeji\.com\/mapapi\/(?:startinfo|poiinfo)\? 'if type == "object" then del(.rec_destination) else . end'
 
 [Map Local]
-# 活动弹窗、悬浮广告、慢加载福利、信息流、推荐与货运/单车/代驾推广本地返回空 JSON
-^https:\/\/res\.xiaojukeji\.com\/resapi\/activity\/(?:mget|xpget|getMulti) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+# 开屏与活动弹窗返回合法空列表（避免客户端因 {} 报错而继续播放本地旧开屏缓存）
+^https:\/\/res\.xiaojukeji\.com\/resapi\/activity\/mget data-type=text data="{\"errno\":0,\"errmsg\":\"ok\",\"data\":{\"pas_start_page\":[],\"pas_notice_webview\":[],\"mult_home_banner\":[]}}" status-code=200 header="Content-Type:application/json"
+^https:\/\/res\.xiaojukeji\.com\/resapi\/activity\/(?:xpget|getMulti) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
 ^https:\/\/lion\.didialift\.com\/broker\/\? data-type=text data="{}" status-code=200 header="Content-Type:application/json"
 ^https:\/\/conf\.diditaxi\.com\.cn\/homepage\/v\d+\/other\/slow(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
 ^https:\/\/ct\.xiaojukeji\.com\/agent\/v3\/feeds\? data-type=text data="{}" status-code=200 header="Content-Type:application/json"
