@@ -1,5 +1,5 @@
 #!name=滴滴出行去广告
-#!desc=2026 新版滴滴出行去广告与界面精简（纯原生规则与 jq，无远程脚本）：关闭 rootca_pin/sni_list 防绕过、阻断 QUIC 与内置直连 IP、清空首页推广/活动/弹窗、精简底栏与「我的」页面（不含钱包）。
+#!desc=2026 新版滴滴出行去广告与界面精简（纯自有托管，无第三方脚本）：用 4MB Script 关闭超大 toggles 的 rootca_pin/sni_list、阻断 QUIC 与内置直连 IP、清空首页推广/活动/弹窗、精简底栏与「我的」页面（不含钱包）。
 #!category=mklsw
 #!openUrl=https://apps.apple.com/app/id554499054
 #!date=2026-12-11
@@ -48,8 +48,6 @@ IP-CIDR,162.14.157.2/32,REJECT,no-resolve
 IP-CIDR,162.14.157.24/32,REJECT,no-resolve
 
 [Body Rewrite]
-# 关闭 2026 新版 SSL Pinning / SNI 绕过开关与代驾私有 TCP 加密开关
-http-response-jq ^https:\/\/as\.xiaojukeji\.com\/ep\/as\/toggles(?:\?|$) 'if (.data? | type) == "array" then .data |= map(select(.name? != "isUseNetConnectivity") | (if (.name? | IN("daijia_journey_new_tcp_switch","daijia_tcp_init","daijia_tcp_msg_encrypt","daijia_tcp_site_info","daijia_tcp_site_report")) then .allow = false else . end) | (if (.assign?.args? | type) == "object" then .assign.args.rootca_pin = 0 | .assign.args.sni_list = {} else . end)) else . end'
 # 首页底栏（仅保留首页、我的）、顶栏与金刚区精简
 http-response-jq ^https:\/\/conf\.diditaxi\.com\.cn\/homepage\/v\d+\/core(?:\?|$) 'if (.data?.disorder_cards?.bottom_nav_list?.data? | type) == "array" then .data.disorder_cards.bottom_nav_list.data |= map(select(.id? == "home_page" or .id? == "user_center")) else . end | if (.data?.disorder_cards?.top_nav_list?.data?.top_nav_info? | type) == "array" then .data.disorder_cards.top_nav_list.data.top_nav_info |= map(select(.nav_id? == "chu_xing" or .nav_id? == "freight_cargo")) else . end | if (.data?.order_cards?.nav_list_card?.data? | type) == "array" then .data.order_cards.nav_list_card.data |= map(select(.nav_id? == "dache_anycar" or .nav_id? == "carmate" or .nav_id? == "driverservice" or .nav_id? == "zhandianbashi" or .nav_id? == "yuancheng" or .nav_id? == "pincheche" or .nav_id? == "bike" or .nav_id? == "special_ride" or .nav_id? == "nav_more_v3")) else . end'
 # 首页营销卡片区（整个 order_cards）、猜你想去、场景推广、横幅、车主挂件等移除
@@ -90,6 +88,10 @@ http-response-jq ^https:\/\/poi\.map\.xiaojukeji\.com\/mapapi\/(?:startinfo|poii
 ^https:\/\/daijia\.kuaidadi\.com(?::443)?\/gateway\?api=(?:prado\.cms\.delivery\.batch|prado\.cms\.AggregateDeliveryRemoteService\.aggregateDelivery|lj\.c\.p\.queryLevelAndRightsStatus|lj\.cos\.p\.popup) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
 ^https:\/\/htwkop-st\.xiaojukeji\.com\/gateway\?api=cms\.htw\.delivery\.batch data-type=text data="{}" status-code=200 header="Content-Type:application/json"
 ^https:\/\/freight\.xiaojukeji\.com\/gateway\?api=freight\.d\.core\.multiDisplayV\d data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+
+[Script]
+# as.xiaojukeji.com/ep/as/toggles 响应体已超 1MB（超过 Body Rewrite 默认上限），改用 Script + max-size=4MB 处理
+didi-toggles = type=http-response,pattern=^https:\/\/as\.xiaojukeji\.com\/ep\/as\/toggles(?:\?|$),requires-body=1,max-size=4194304,timeout=10,engine=jsc,script-path=https://raw.githubusercontent.com/mklsw/proxy/main/surge/didi-toggles.js
 
 [MITM]
 hostname = %APPEND% as.xiaojukeji.com, common.diditaxi.com.cn, conf.diditaxi.com.cn, lion.didialift.com, api.udache.com, ct.xiaojukeji.com, res.xiaojukeji.com, daijia.kuaidadi.com, htwkop.xiaojukeji.com, htwkop-st.xiaojukeji.com, freight.xiaojukeji.com, poi.map.xiaojukeji.com
