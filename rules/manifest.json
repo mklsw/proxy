@@ -1,0 +1,258 @@
+{
+  "version": 1,
+  "order": [
+    "openai",
+    "anthropic",
+    "google-ai",
+    "copilot",
+    "microsoft-ai",
+    "ai-other",
+    "apple-intelligence",
+    "icloud",
+    "apple-cdn",
+    "apple",
+    "microsoft-cn",
+    "google",
+    "microsoft",
+    "telegram-ip"
+  ],
+  "alternative": {
+    "ai-all": [
+      "openai",
+      "anthropic",
+      "google-ai",
+      "copilot",
+      "microsoft-ai",
+      "ai-other"
+    ]
+  },
+  "sets": [
+    {
+      "id": "openai",
+      "count": 22,
+      "behavior": "domain",
+      "files": {
+        "surge": "surge/openai.list",
+        "clash": "clash/openai.yaml",
+        "mihomo": "mihomo/openai.mrs"
+      },
+      "sha256": {
+        "surge": "88b837a36df9eb3434a9a6697414660cdb5ebe26a60fc5b84b1a5be5041bfea3",
+        "clash": "581f47cf334755dbd59e79d6cdc7d13dadb66959f675ab46bfba1d0a65c106c0",
+        "mihomo": "1fcd66613ba8c2c32daac0305133dce399be6f8a76b0cd0a43b8cad1e7e666d3"
+      }
+    },
+    {
+      "id": "anthropic",
+      "count": 34,
+      "behavior": "domain",
+      "files": {
+        "surge": "surge/anthropic.list",
+        "clash": "clash/anthropic.yaml",
+        "mihomo": "mihomo/anthropic.mrs"
+      },
+      "sha256": {
+        "surge": "f7765cb008a0e712a06eaf02f89384de81d26db43506d09bb6da1ab22f4b20e1",
+        "clash": "ca162de41563868243e6af7c8590b11ff246607ea2962d3673ddb42877d48ca1",
+        "mihomo": "1c2a8608296250b73a34e4a9364a46277b4527f6770e2d3d569db2e8c5ef45d2"
+      }
+    },
+    {
+      "id": "google-ai",
+      "count": 63,
+      "behavior": "domain",
+      "files": {
+        "surge": "surge/google-ai.list",
+        "clash": "clash/google-ai.yaml",
+        "mihomo": "mihomo/google-ai.mrs"
+      },
+      "sha256": {
+        "surge": "29af87f69fc568c97d2ebb2a9afb4d92c339db12d14b7256ec2a1facff68b0ef",
+        "clash": "61e2da848205bde9d3f600cfe758c720e7e6b5129e28fe7245d7a3ae87df6b99",
+        "mihomo": "8647c2c0f5c60423250e37efae81e0218f3720198576c474187d37ef003f488b"
+      }
+    },
+    {
+      "id": "copilot",
+      "count": 5,
+      "behavior": "domain",
+      "files": {
+        "surge": "surge/copilot.list",
+        "clash": "clash/copilot.yaml",
+        "mihomo": "mihomo/copilot.mrs"
+      },
+      "sha256": {
+        "surge": "9ed37ffa6ff9877adfa4b984c9b2625a0560fa4e74a3c759082e095ffbbf482b",
+        "clash": "88563c95032cc8fc1d902e37d5d4b04fc8c8d6cfead36d04a2d8c962a90c9d66",
+        "mihomo": "7411254b8e3da6678fd93dc86881a388e4b71cfa0639e1754bfdf5b135e47d41"
+      }
+    },
+    {
+      "id": "microsoft-ai",
+      "count": 8,
+      "behavior": "domain",
+      "files": {
+        "surge": "surge/microsoft-ai.list",
+        "clash": "clash/microsoft-ai.yaml",
+        "mihomo": "mihomo/microsoft-ai.mrs"
+      },
+      "sha256": {
+        "surge": "10af77dd5263822d015b24363e8ddfba5170ca1651fd14bf0de40bccd0cef272",
+        "clash": "2618358735089cb19ac48d0d7ac5c59a6c88a51675b5af628ffdbf5cb06f7b92",
+        "mihomo": "b9c9a12bd0fe849dc5a97f7e7dd92d2c1e9a98fcd1d9d8711334d00f59edbc1d"
+      }
+    },
+    {
+      "id": "ai-other",
+      "count": 207,
+      "behavior": "domain",
+      "files": {
+        "surge": "surge/ai-other.list",
+        "clash": "clash/ai-other.yaml",
+        "mihomo": "mihomo/ai-other.mrs"
+      },
+      "sha256": {
+        "surge": "5ecd0e50fde6ce79011c43225198a3b7f22d1d5520389d0aaa6b3b0653820603",
+        "clash": "674ed5e4dadc38503277fe587f09653ea3a742ed41a3019ea5a07a46fb825856",
+        "mihomo": "f5e927472342642b9a63443266d1e6b5f418f9179113ef04aca867e0f7a9cbf5"
+      }
+    },
+    {
+      "id": "apple-intelligence",
+      "count": 6,
+      "behavior": "domain",
+      "files": {
+        "surge": "surge/apple-intelligence.list",
+        "clash": "clash/apple-intelligence.yaml",
+        "mihomo": "mihomo/apple-intelligence.mrs"
+      },
+      "sha256": {
+        "surge": "ba6147bb684da120a8008a71761295fb08ac212970f696f9d800069a40096c6a",
+        "clash": "7116349b5062b07c9321fa44b6a01039e4db73dd9b8cfa87e815bc3da2b37a3c",
+        "mihomo": "159d522d9579789bf5df41ec6c39cec48c3599a0115af5a54cb1b3600712a581"
+      }
+    },
+    {
+      "id": "icloud",
+      "count": 51,
+      "behavior": "domain",
+      "files": {
+        "surge": "surge/icloud.list",
+        "clash": "clash/icloud.yaml",
+        "mihomo": "mihomo/icloud.mrs"
+      },
+      "sha256": {
+        "surge": "e1cb7f6db0d3e217f10e51b437a9c379d039a0583a9bb18066752380f8abe60b",
+        "clash": "d12da97d6da8a14b809c4ff583a5a2b23b9c2fd0d64767dbae5007edc4a08c09",
+        "mihomo": "2a19ea6bc28b181ce3fb6bac768bd96308d93933f11a571c0469a6263037621b"
+      }
+    },
+    {
+      "id": "apple-cdn",
+      "count": 159,
+      "behavior": "domain",
+      "files": {
+        "surge": "surge/apple-cdn.list",
+        "clash": "clash/apple-cdn.yaml",
+        "mihomo": "mihomo/apple-cdn.mrs"
+      },
+      "sha256": {
+        "surge": "233de5071f8804c122164d697baebcbddea214cc799486228aaa54c912cff4d4",
+        "clash": "e3f703182bb857af3714333561db47cdd1ec7c58b928331c3ea564e8caced8af",
+        "mihomo": "0bef9339a2dc58505b4a5bd8f612ebf1309a769b975e260b38b5be79a9b8c874"
+      }
+    },
+    {
+      "id": "apple",
+      "count": 4,
+      "behavior": "domain",
+      "files": {
+        "surge": "surge/apple.list",
+        "clash": "clash/apple.yaml",
+        "mihomo": "mihomo/apple.mrs"
+      },
+      "sha256": {
+        "surge": "fa42d3ede41f239fd4984a9be88bda7b9e0c2a66c0eb27c74ae83ffcb8067100",
+        "clash": "ba535344f336634ebde251891da45f9042f6aa4a4e4c59db5ffa484e11bcf69b",
+        "mihomo": "9012bc8c6dd9ae9f4b6dc622fb724a411008821efd3fbdc3d793a029f78f2c73"
+      }
+    },
+    {
+      "id": "microsoft-cn",
+      "count": 187,
+      "behavior": "domain",
+      "files": {
+        "surge": "surge/microsoft-cn.list",
+        "clash": "clash/microsoft-cn.yaml",
+        "mihomo": "mihomo/microsoft-cn.mrs"
+      },
+      "sha256": {
+        "surge": "72620b3e83183fe0e7488a49e25d30f6fb64b94fc47c6c96eb4104f42201eb1c",
+        "clash": "f6f2316492b2e2151b81419f7af23edf5d454b898412fdbd866bbc8a1fa8b205",
+        "mihomo": "955b6b4cd522910ff58edb1b43d4ccbe9c319c7921f30b93de94a55c91787156"
+      }
+    },
+    {
+      "id": "google",
+      "count": 922,
+      "behavior": "domain",
+      "files": {
+        "surge": "surge/google.list",
+        "clash": "clash/google.yaml",
+        "mihomo": "mihomo/google.mrs"
+      },
+      "sha256": {
+        "surge": "df9770cf80121011e86a7a1e2d286279ee218f4ca15da834cc0c6970522a26c0",
+        "clash": "1a5f7c166da3a090030eb4a489a382082669dfff6c9a2f7a2352f6f7e86f651d",
+        "mihomo": "04ec921fe94811f2bd4f2849202cd76a7dec40008e7f104b7014db462bef7b9a"
+      }
+    },
+    {
+      "id": "microsoft",
+      "count": 604,
+      "behavior": "domain",
+      "files": {
+        "surge": "surge/microsoft.list",
+        "clash": "clash/microsoft.yaml",
+        "mihomo": "mihomo/microsoft.mrs"
+      },
+      "sha256": {
+        "surge": "ce324e0fbbf574dbb9545fc93b0e5ed86270e91b1c7d90c5d475de5884d39a1f",
+        "clash": "391d859731fc092798372f97560623b3e07f90b23cb37b3baac07835d279a577",
+        "mihomo": "dd296370bdb636540b9bfa22699c71470f2da4ac7daf514f6dca6ebb0bbdacbe"
+      }
+    },
+    {
+      "id": "telegram-ip",
+      "count": 10,
+      "behavior": "ipcidr",
+      "files": {
+        "surge": "surge/telegram-ip.list",
+        "clash": "clash/telegram-ip.yaml",
+        "mihomo": "mihomo/telegram-ip.mrs"
+      },
+      "sha256": {
+        "surge": "29430f3987cafc8f722b3febc89bd4e8fce7b20b41f56490a8725ba36e9bcad1",
+        "clash": "89f5697ca70a6d376071fe85a90391c95222aa41741b54e3dc7c6f9a181505f6",
+        "mihomo": "6dbe08633be2b432cf7869377315af16817e0a1e20bc8227cec423799cc6fc77"
+      }
+    },
+    {
+      "id": "ai-all",
+      "count": 339,
+      "behavior": "domain",
+      "files": {
+        "surge": "surge/ai-all.list",
+        "clash": "clash/ai-all.yaml",
+        "mihomo": "mihomo/ai-all.mrs"
+      },
+      "sha256": {
+        "surge": "a656ed2141dfdea16be77c3c4884ffc9eef42ccd8fbd05222d82af249aeb14b9",
+        "clash": "c363e217d2048317ecb615eb64b0b0f672ece25bec8c53d79514110995cca2f8",
+        "mihomo": "8a1fc3e6399c8a68cca802d1b82da10a3be27059d7dc4f81d3573b4b15ccaff4"
+      }
+    }
+  ],
+  "domainCount": 2272,
+  "ipCount": 10
+}
