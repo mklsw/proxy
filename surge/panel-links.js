@@ -1,5 +1,5 @@
-// Surge Panel: Links · DNS (compact 2-line layout, never wraps on iPhone)
-// Tap refresh to flush DNS cache and test all residential & Homelab links.
+// Surge Panel: Links · DNS (compact 3-line layout, never wraps on iPhone)
+// Tap refresh to flush DNS cache and test residential chains, single-hop VPS, and Homelab WG links.
 
 function pad(n) {
   return n < 10 ? "0" + n : "" + n;
@@ -22,6 +22,12 @@ const HOME_LINKS = [
   ["dmit-ushome", "dmit"],
 ];
 
+const VPS_LINKS = [
+  ["bwg1", "bwg1"],
+  ["bwg2", "bwg2"],
+  ["dmit", "dmit"],
+];
+
 const WG_LINKS = [
   ["homelab-sg-ushome", "sg"],
   ["homelab-core", "core"],
@@ -37,8 +43,9 @@ const WG_LINKS = [
   const polData = await api("GET", "/v1/policies", null);
   const existing = new Set(polData.proxies || []);
   const homeTargets = HOME_LINKS.filter(([k]) => existing.has(k));
+  const vpsTargets = VPS_LINKS.filter(([k]) => existing.has(k));
   const wgTargets = WG_LINKS.filter(([k]) => existing.has(k));
-  const allNames = [...homeTargets, ...wgTargets].map(([k]) => k);
+  const allNames = [...homeTargets, ...vpsTargets, ...wgTargets].map(([k]) => k);
 
   if (allNames.length === 0) {
     return $done({
@@ -63,8 +70,10 @@ const WG_LINKS = [
     return `${label} ${failed ? "✗" : Math.round(ms)}`;
   }
 
-  const line1 = `Home  ${homeTargets.map(fmt).join(" · ")}`;
-  const line2 = `WG    ${wgTargets.map(fmt).join(" · ")}`;
+  const rows = [];
+  if (homeTargets.length) rows.push(`Home  ${homeTargets.map(fmt).join(" · ")}`);
+  if (vpsTargets.length) rows.push(`VPS   ${vpsTargets.map(fmt).join(" · ")}`);
+  if (wgTargets.length) rows.push(`WG    ${wgTargets.map(fmt).join(" · ")}`);
 
   let iconColor = "#34C759";
   if (okCount === 0) iconColor = "#FF3B30";
@@ -73,7 +82,7 @@ const WG_LINKS = [
   const dnsTag = isButton ? "DNS ✓" : "ms";
   $done({
     title: `Links ${okCount}/${allNames.length} · ${dnsTag} · ${nowTime()}`,
-    content: `${line1}\n${line2}`,
+    content: rows.join("\n"),
     icon: "antenna.radiowaves.left.and.right",
     "icon-color": iconColor,
   });
