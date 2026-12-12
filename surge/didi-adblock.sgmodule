@@ -1,0 +1,45 @@
+#!name=滴滴出行去广告
+#!desc=移除滴滴出行开屏/弹窗/横幅推广，精简底栏与我的页面（纯原生规则与 jq，无远程脚本；已补全遗漏 MITM 域名并移除过宽裸 IP 段）。
+#!category=mklsw
+#!openUrl=https://apps.apple.com/app/id554499054
+#!date=2026-12-11
+
+[Rule]
+# === 拦截滴滴私有长连接与自有 HTTPDNS（回退标准 HTTPS，确保 MITM 生效） ===
+DOMAIN,gwp.xiaojukeji.com,REJECT,extended-matching
+DOMAIN,hd.xiaojukeji.com,REJECT,extended-matching
+AND,((IP-ASN,45090,no-resolve),(DEST-PORT,25641),(PROTOCOL,TCP)),REJECT
+AND,((IP-ASN,55990,no-resolve),(DEST-PORT,25641),(PROTOCOL,TCP)),REJECT
+AND,((IP-ASN,63646,no-resolve),(DEST-PORT,25641),(PROTOCOL,TCP)),REJECT
+
+[Body Rewrite]
+# 首页底栏（仅保留首页、我的）与金刚区精简
+http-response-jq ^https:\/\/conf\.diditaxi\.com\.cn\/homepage\/v1\/core\? 'if (.data?.disorder_cards?.bottom_nav_list?.data? | type) == "array" then .data.disorder_cards.bottom_nav_list.data |= map(select(.id? == "home_page" or .id? == "user_center")) else . end | if (.data?.order_cards?.nav_list_card?.data? | type) == "array" then .data.order_cards.nav_list_card.data |= map(select(.nav_id? == "dache_anycar" or .nav_id? == "carmate" or .nav_id? == "driverservice" or .nav_id? == "zhandianbashi" or .nav_id? == "yuancheng" or .nav_id? == "pincheche" or .nav_id? == "bike" or .nav_id? == "special_ride" or .nav_id? == "nav_more_v3")) else . end'
+# 首页营销卡片、横幅、车主挂件等移除（合并为单次 JSON 处理）
+http-response-jq ^https:\/\/conf\.diditaxi\.com\.cn\/homepage\/v1\/other\/fast\? 'if (.data? | type) == "object" then (if (.data.disorder_cards? | type) == "object" then .data.disorder_cards |= (del(.communicate_card, .not_login_bottom_bar, .riding_code_card) | if (.car_icon?.data? | type) == "object" then del(.car_icon.data.icon_info_new_agreement) else . end) else . end | if (.data.order_cards? | type) == "object" then .data.order_cards |= del(.car_owner_widget_card, .marketing_card, .super_banner_card) else . end) else . end'
+# 「我的」页面精简（保留基础信息、工具、钱包内优惠卡券/余额/福利金、订单）
+http-response-jq ^https:\/\/common\.diditaxi\.com\.cn\/common\/v5\/usercenter\/layout$ 'if (.data?.instances? | type) == "object" then .data.instances |= (to_entries | map(select(.key as $k | ["center_base_info_card", "center_tool_card", "center_wallet_finance_card", "center_order_related_card"] | index($k))) | from_entries) else . end | if (.data?.instances?.center_wallet_finance_card?.data?.view_info? | type) == "array" then .data.instances.center_wallet_finance_card.data.view_info |= map(select(.title? == "优惠卡券" or .title? == "余额" or .title? == "福利金")) else . end'
+# 打车首页布局精简
+http-response-jq ^https:\/\/api\.udache\.com\/gulfstream\/porsche\/v1\/dache_homepage_layout\? 'if (.data?.instances? | type) == "object" then .data.instances |= (to_entries | map(select(.key | test("feed_back_|dache_main_member|order_container_|dache_main_core_icon|dache_main_card_"))) | from_entries) else . end'
+# 顺风车首页精简
+http-response-jq ^https:\/\/api\.udache\.com\/gulfstream\/porsche\/v1\/pSFCHomePage\? 'if (.data? | type) == "object" then .data = ({hot_route_info: .data.hot_route_info, legal_info: .data.legal_info} + (if (.data.tab_list? | type) == "array" then {tab_list: (.data.tab_list | map(select(.tab_id? == "passenger")))} else {} end)) else . end'
+# 城际/站点巴士页面精简
+http-response-jq ^https:\/\/api\.udache\.com\/intercity\/ticket\/api\/v1\/core\/getFullPageInfoLayout\? 'if (.data?.disorder_components? | type) == "array" then .data.disorder_components |= map(select(.name? == "history_order_card" or .name? == "inprogress_order_card" or .name? == "station_calendar" or .name? == "main_card_v2" or .name? == "user_history_order")) else . end'
+# 代驾广告过滤（兼容 URL 带或不带 :443）
+http-response-jq ^https:\/\/daijia\.kuaidadi\.com(?::443)?\/gateway\? 'if (.data? | type) == "object" then .data |= (del(.variantInfo) | with_entries(select((.value? | type) != "object" or .value.isAd? != 1))) else . end'
+# 青桔单车首页弹窗过滤（兼容 URL 带或不带 :443）
+http-response-jq ^https:\/\/htwkop\.xiaojukeji\.com(?::443)?\/gateway\? 'if (.data? | type) == "object" then .data |= del(."didi-bike-homepage-popup", .variantInfo) else . end'
+# 关闭代驾私有 TCP 加密开关
+http-response-jq ^https:\/\/as\.xiaojukeji\.com\/ep\/as\/toggles\? 'if (.data? | type) == "array" then .data |= map(if (.name? | IN("daijia_journey_new_tcp_switch","daijia_tcp_init","daijia_tcp_msg_encrypt","daijia_tcp_site_info","daijia_tcp_site_report")) then .allow = false else . end) else . end'
+
+[Map Local]
+# 活动弹窗、信息流、慢加载推广、地图推荐本地返回空 JSON
+^https:\/\/res\.xiaojukeji\.com\/resapi\/activity\/mget data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+^https:\/\/lion\.didialift\.com\/broker\/\? data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+^https:\/\/conf\.diditaxi\.com\.cn\/homepage\/v1\/other\/slow\? data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+^https:\/\/ct\.xiaojukeji\.com\/agent\/v3\/feeds\? data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+^https:\/\/conf\.diditaxi\.com\.cn\/dynamic\/conf data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+^https:\/\/poi\.map\.xiaojukeji\.com\/mapapi\/recommend\? data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+
+[MITM]
+hostname = %APPEND% as.xiaojukeji.com, common.diditaxi.com.cn, conf.diditaxi.com.cn, lion.didialift.com, api.udache.com, ct.xiaojukeji.com, res.xiaojukeji.com, daijia.kuaidadi.com, htwkop.xiaojukeji.com, poi.map.xiaojukeji.com
