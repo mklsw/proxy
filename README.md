@@ -8,6 +8,12 @@
 |---|---|---|
 | Cindy | `https://raw.githubusercontent.com/mklsw/proxy/main/surge/cindy.list` | Cindy AI 助手全部自有服务域名与 IP |
 
+## Surge 模块列表
+
+| 模块 | 订阅地址 | 说明 |
+|---|---|---|
+| 广告平台拦截器 | `https://raw.githubusercontent.com/mklsw/proxy/main/surge/ad-platform-block.sgmodule` | 移动端主流广告 SDK 与广告交易平台拦截（Surge 原生精炼版，已去重并剔除易误杀规则） |
+
 ## 使用方法
 
 在 Surge 配置的 `[Rule]` 中引用（策略按需选择 DIRECT 或对应代理组）：
