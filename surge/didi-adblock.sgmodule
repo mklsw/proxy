@@ -10,6 +10,7 @@ DOMAIN,gwp.xiaojukeji.com,REJECT,extended-matching
 DOMAIN,gwpgz.diditaxi.com.cn,REJECT,extended-matching
 DOMAIN,hd.xiaojukeji.com,REJECT,extended-matching
 DOMAIN,adtrack.xiaojukeji.com,REJECT,extended-matching
+AND,((DOMAIN-KEYWORD,omgup,extended-matching),(DOMAIN-SUFFIX,xiaojukeji.com,extended-matching)),REJECT
 AND,((DOMAIN-SUFFIX,diditaxi.com.cn,extended-matching),(PROTOCOL,QUIC)),REJECT-NO-DROP
 AND,((DOMAIN-SUFFIX,xiaojukeji.com,extended-matching),(PROTOCOL,QUIC)),REJECT-NO-DROP
 AND,((DOMAIN-SUFFIX,udache.com,extended-matching),(PROTOCOL,QUIC)),REJECT-NO-DROP
