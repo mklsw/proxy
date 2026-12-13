@@ -2,7 +2,7 @@
 #!desc=2026 新版滴滴出行去广告与界面精简（纯自有托管，无第三方脚本）：用 4MB Script 关闭超大 toggles 的 rootca_pin/sni_list、阻断 QUIC 与内置直连 IP、清空首页推广/活动/弹窗、精简底栏与「我的」页面（不含钱包）。
 #!category=mklsw
 #!openUrl=https://apps.apple.com/app/id554499054
-#!date=2026-12-11
+#!date=2026-12-13
 
 [Rule]
 # === 1. 拦截滴滴私有长连接、广告追踪、自有 HTTPDNS 与 QUIC ===
@@ -10,6 +10,14 @@ DOMAIN,gwp.xiaojukeji.com,REJECT,extended-matching
 DOMAIN,gwpgz.diditaxi.com.cn,REJECT,extended-matching
 DOMAIN,hd.xiaojukeji.com,REJECT,extended-matching
 DOMAIN,adtrack.xiaojukeji.com,REJECT,extended-matching
+# 高频请求仅对已拒绝的三个上报域名和四个 TCP 25641 目标静默丢弃，其余保持原策略。
+DOMAIN,omgup.xiaojukeji.com,REJECT-DROP,extended-matching
+DOMAIN,omgup1.xiaojukeji.com,REJECT-DROP,extended-matching
+DOMAIN,omgup2.xiaojukeji.com,REJECT-DROP,extended-matching
+AND,((IP-CIDR,116.85.3.25/32,no-resolve),(DEST-PORT,25641),(PROTOCOL,TCP)),REJECT-DROP
+AND,((IP-CIDR,116.85.3.37/32,no-resolve),(DEST-PORT,25641),(PROTOCOL,TCP)),REJECT-DROP
+AND,((IP-CIDR,123.207.209.39/32,no-resolve),(DEST-PORT,25641),(PROTOCOL,TCP)),REJECT-DROP
+AND,((IP-CIDR,123.207.209.60/32,no-resolve),(DEST-PORT,25641),(PROTOCOL,TCP)),REJECT-DROP
 AND,((DOMAIN-KEYWORD,omgup,extended-matching),(DOMAIN-SUFFIX,xiaojukeji.com,extended-matching)),REJECT
 AND,((DOMAIN-SUFFIX,diditaxi.com.cn,extended-matching),(PROTOCOL,QUIC)),REJECT-NO-DROP
 AND,((DOMAIN-SUFFIX,xiaojukeji.com,extended-matching),(PROTOCOL,QUIC)),REJECT-NO-DROP
