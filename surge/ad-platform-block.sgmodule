@@ -1,7 +1,7 @@
 #!name=广告平台拦截器
 #!desc=移动端主流广告 SDK 与广告交易平台拦截（Surge 原生精炼版）。覆盖穿山甲、优量汇、快手联盟、百度联盟、阿里妈妈/汇川、京东/美团/网易/小米/讯飞、倍孜/天目/TopOn/Sigmob/TradPlus/友盟及 Google/AppLovin/Unity/Vungle/InMobi/Adjust/AppsFlyer/Amazon 等广告平台；已去重并剔除易误杀规则与强行直连规则。
 #!category=mklsw
-#!date=2026-12-11
+#!date=2026-12-14
 
 [Rule]
 # === 通用广告策略 ===
@@ -111,6 +111,8 @@ DOMAIN-SUFFIX,umtrack.com,REJECT,extended-matching
 DOMAIN-SUFFIX,umtrack0.com,REJECT,extended-matching
 DOMAIN-SUFFIX,umtrack1.com,REJECT,extended-matching
 DOMAIN-SUFFIX,umtrack2.com,REJECT,extended-matching
+# 友盟错误日志单独静默丢弃，其他子域沿用下方策略。
+DOMAIN,errnewlog.umeng.com,REJECT-DROP
 DOMAIN-SUFFIX,umeng.com,REJECT,extended-matching
 DOMAIN-SUFFIX,umengcloud.com,REJECT,extended-matching
 DOMAIN-SUFFIX,umsns.com,REJECT,extended-matching
