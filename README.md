@@ -13,7 +13,7 @@
 | 模块 | 订阅地址 | 说明 |
 |---|---|---|
 | 广告平台拦截器 | `https://raw.githubusercontent.com/mklsw/proxy/main/surge/ad-platform-block.sgmodule` | 移动端主流广告 SDK 与广告交易平台拦截（Surge 原生精炼版，已去重并剔除易误杀规则） |
-| 滴滴出行去广告 | `https://raw.githubusercontent.com/mklsw/proxy/main/surge/didi-adblock.sgmodule` | 滴滴出行去开屏/弹窗/横幅与界面精简（纯原生 jq + Map Local，无远程脚本，已补全 MITM 并移除过宽 IP 段） |
+| 滴滴出行去广告 | `https://raw.githubusercontent.com/mklsw/proxy/main/surge/didi-adblock.sgmodule` | 仅用原生 jq 过滤开屏广告、推广横幅和广告弹窗。保留服务通知和正常业务，不拦截域名、IP 或长连接。请保持 DiDi Direct Fallback 补充模块关闭。 |
 
 ## 使用方法
 
