@@ -7,9 +7,13 @@
 | 高德极简 · 1.6.1 · GitHub | [复制模块链接](https://raw.githubusercontent.com/mklsw/proxy/ios-github-v1/surge/github/Amap-1.6.1.sgmodule) |
 | 哔哩哔哩精简 · 1.0.1 · GitHub | [复制模块链接](https://raw.githubusercontent.com/mklsw/proxy/bili-v1.0.1/surge/github/Bili-1.0.1.sgmodule) |
 | 滴滴首页与券包过滤 · 1.0.0 · GitHub | [复制模块链接](https://raw.githubusercontent.com/mklsw/proxy/ios-github-v1/surge/github/DiDi-1.0.0.sgmodule) |
-| 京东精简 · 1.0.0 · GitHub | [复制模块链接](https://raw.githubusercontent.com/mklsw/proxy/ios-github-v1/surge/github/JD-1.0.0.sgmodule) |
+| 京东精简 · 1.0.1 · GitHub | [复制模块链接](https://raw.githubusercontent.com/mklsw/proxy/jd-v1.0.1/surge/github/JD-1.0.1.sgmodule) |
 | 拼多多精简 · 1.0.0 · GitHub | [复制模块链接](https://raw.githubusercontent.com/mklsw/proxy/ios-github-v1/surge/github/PDD-1.0.0.sgmodule) |
-| 微信文章与外链 · 1.0.0 · GitHub | [复制模块链接](https://raw.githubusercontent.com/mklsw/proxy/ios-github-v1/surge/github/WeChat-1.0.0.sgmodule) |
+| 微信文章与外链 · 1.0.2 · GitHub | [复制模块链接](https://raw.githubusercontent.com/mklsw/proxy/wechat-v1.0.2/surge/github/WeChat-1.0.2.sgmodule) |
+
+京东 1.0.1 保留首页精简。对主 API 的非 HTTPS TCP 443 使用 REJECT-DROP，减少快速重试。部分内容会等待约十秒，首页可能先显示缓存。测试 API 和 HTTPS 过滤范围不变。需要恢复原回退方式可使用 [JD 1.0.0](https://raw.githubusercontent.com/mklsw/proxy/ios-github-v1/surge/github/JD-1.0.0.sgmodule)。
+
+微信 1.0.2 需要主配置已有「💬 WeChat」策略组。只将 sni.cdn.wechat.com 的 QUIC 与 HTTPS 443 交给该组，包含 IP 连接的 TLS SNI 匹配。规则无法区分复用这个主机名的其他媒体。未额外解密视频或配置固定 IP。若不使用此策略组，请选 [WeChat 1.0.0](https://raw.githubusercontent.com/mklsw/proxy/ios-github-v1/surge/github/WeChat-1.0.0.sgmodule)。
 
 B 站 1.0.1 将底栏精简为「首页、动态、我的」，顶部栏目和其他规则保持不变。切换后若仍显示旧底栏，请完全退出并重新打开 B 站。需要恢复五项底栏时可停用 1.0.1，切回 [B 站 1.0.0](https://raw.githubusercontent.com/mklsw/proxy/ios-github-v1/surge/github/Bili-1.0.0.sgmodule)。
 
