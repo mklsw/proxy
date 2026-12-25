@@ -1,0 +1,24 @@
+#!name=拼多多精简 · 1.0.0 · GitHub
+#!desc=首页、搜索、开屏、个人页。整合两个地址的限域重试保护，停用旧重试模块。
+#!version=1.0.0
+#!date=2026-12-25
+#!category=mklsw
+#!system=ios
+#!author=mklsw
+# 依赖 Hey-sayiwanna PDDPure v15。重试保护来自本机 PDD Retry Control。
+
+[Rule]
+AND,((URL-REGEX,^http:\/\/(?:49\.51\.190\.96|170\.106\.156\.205)(?:\/v?\d+)?\/d\d?\?,extended-matching), (USER-AGENT,*pinduoduo*)),REJECT-DROP
+
+[Map Local]
+^https://(?:api\.(?:pinduoduo|yangkeduo)\.com|(?:mobile\.yangkeduo\.com|m\.pinduoduo\.net)/proxy/api)/api/cappuccino/splash(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+^https://(?:api\.(?:pinduoduo|yangkeduo)\.com|(?:mobile\.yangkeduo\.com|m\.pinduoduo\.net)/proxy/api)/api/growth/nagato/app/index/gather(?:\?|$) data-type=text data="{\"newer_index_banner\":{\"valid_data\":false},\"push_banner\":{\"valid_data\":false}}" status-code=200 header="Content-Type:application/json"
+^https://(?:api\.(?:pinduoduo|yangkeduo)\.com|(?:mobile\.yangkeduo\.com|m\.pinduoduo\.net)/proxy/api)/api/(?:aquarius|flow)/hungary/(?:window/)?global/ data-type=text data="{\"result\":{\"list\":[]},\"list\":[]}" status-code=200 header="Content-Type:application/json"
+^https://m\.pinduoduo\.net/(?:vlayer_tab_popup\.html|mhu_lucky_prefetch\.json)(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+
+[Script]
+PDD.Home = type=http-response,pattern=^https://(?:api\.(?:pinduoduo|yangkeduo)\.com|(?:mobile\.yangkeduo\.com|m\.pinduoduo\.net)/proxy/api)/(?:api/(?:alexa/(?:homepage/hub(?:/[a-z0-9_]+)?|cells/hub/v\d+)|philo/personal/hub(?:/[a-z0-9_]+)?|brand-hermes-special-api/widget/getall)|search)(?:\?|$),requires-body=1,max-size=2097152,timeout=8,engine=jsc,script-path=https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/659e2b6bf14b229a54bdb20324551f2eec9b8eec/PDD/PDDPure.v15.js,script-update-interval=-1
+PDD.Preferences = type=http-request,pattern=^https://(?:m\.pinduoduo\.net|mobile\.yangkeduo\.com)/pddpure/,timeout=8,engine=webview,script-path=https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/659e2b6bf14b229a54bdb20324551f2eec9b8eec/PDD/PDDPure.v15.js,script-update-interval=-1
+
+[MITM]
+hostname = %APPEND% api.pinduoduo.com, api.yangkeduo.com, mobile.yangkeduo.com, m.pinduoduo.net
