@@ -1,0 +1,38 @@
+#!name=京东精简 · 1.0.0
+#!desc=针对首页、开屏、秒送、个人中心及营销浮层。由主配置决定分流。
+#!version=1.0.0
+#!date=2026-12-25
+#!category=mklsw
+#!system=ios
+#!author=mklsw
+# 依赖 Hey-sayiwanna JDPure v23。保留原脚本设置入口与钱包选项。
+
+[Rule]
+# 两个 API 主机的非 HTTPS 443 回退。
+AND,((DOMAIN,api.m.jd.com,extended-matching),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT
+AND,((DOMAIN,beta-api.m.jd.com,extended-matching),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT
+DOMAIN,ad.3.cn,REJECT
+DOMAIN,bdsp.x.jd.com,REJECT
+DOMAIN,bdsp-x.jd.com,REJECT
+DOMAIN,dsp-x.jd.com,REJECT
+
+[Header Rewrite]
+http-request ^https://(?:(?:beta-)?api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)/(?:client\.action|api)?\?(?:[^&#]*&)*functionId=(?:basicConfig|start|welcomeHome|personinfoBusiness|getTabHomeInfo|queryFloorDataForColor|hours_home|hours_feeds_(?:page|\d+)|wmHome|uniformRecommend\w*|jdDiscoveryFloorWithList|hotSearchTerms|videoHb_newCustomerHbLayer|qryAppBabelFloors|queryUpgradeMultiTab)(?:&|$) header-del j-e-c
+http-request ^https://(?:(?:beta-)?api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)/(?:client\.action|api)?\?(?:[^&#]*&)*functionId=(?:basicConfig|start|welcomeHome|personinfoBusiness|getTabHomeInfo|queryFloorDataForColor|hours_home|hours_feeds_(?:page|\d+)|wmHome|uniformRecommend\w*|jdDiscoveryFloorWithList|hotSearchTerms|videoHb_newCustomerHbLayer|qryAppBabelFloors|queryUpgradeMultiTab)(?:&|$) header-del J-E-C
+http-request ^https://(?:(?:beta-)?api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)/(?:client\.action|api)?\?(?:[^&#]*&)*functionId=(?:basicConfig|start|welcomeHome|personinfoBusiness|getTabHomeInfo|queryFloorDataForColor|hours_home|hours_feeds_(?:page|\d+)|wmHome|uniformRecommend\w*|jdDiscoveryFloorWithList|hotSearchTerms|videoHb_newCustomerHbLayer|qryAppBabelFloors|queryUpgradeMultiTab)(?:&|$) header-del j-e-h
+http-request ^https://(?:(?:beta-)?api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)/(?:client\.action|api)?\?(?:[^&#]*&)*functionId=(?:basicConfig|start|welcomeHome|personinfoBusiness|getTabHomeInfo|queryFloorDataForColor|hours_home|hours_feeds_(?:page|\d+)|wmHome|uniformRecommend\w*|jdDiscoveryFloorWithList|hotSearchTerms|videoHb_newCustomerHbLayer|qryAppBabelFloors|queryUpgradeMultiTab)(?:&|$) header-del J-E-H
+http-request ^https://(?:(?:beta-)?api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)/(?:client\.action|api)?\?(?:[^&#]*&)*functionId=(?:basicConfig|start|welcomeHome|personinfoBusiness|getTabHomeInfo|queryFloorDataForColor|hours_home|hours_feeds_(?:page|\d+)|wmHome|uniformRecommend\w*|jdDiscoveryFloorWithList|hotSearchTerms|videoHb_newCustomerHbLayer|qryAppBabelFloors|queryUpgradeMultiTab)(?:&|$) header-del available-dictionary
+http-request ^https://(?:(?:beta-)?api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)/(?:client\.action|api)?\?(?:[^&#]*&)*functionId=(?:basicConfig|start|welcomeHome|personinfoBusiness|getTabHomeInfo|queryFloorDataForColor|hours_home|hours_feeds_(?:page|\d+)|wmHome|uniformRecommend\w*|jdDiscoveryFloorWithList|hotSearchTerms|videoHb_newCustomerHbLayer|qryAppBabelFloors|queryUpgradeMultiTab)(?:&|$) header-del Available-Dictionary
+
+[Map Local]
+^https://(?:(?:beta-)?api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)/(?:client\.action|api)?\?(?:[^&#]*&)*functionId=(?:queryPagePopWindow|pendant|videoRedPacket|discoverCorner\w*|bottomNavigationCorner\w*)(?:&|$) data-type=text data="{\"code\":\"0\",\"data\":{}}" status-code=200 header="Content-Type:application/json"
+^https://(?:(?:beta-)?api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)/(?:client\.action|api)?\?(?:[^&#]*&)*functionId=cornerCarousel(?:&|$) data-type=text data="{\"code\":\"0\",\"bizCode\":\"0\",\"data\":{\"cornerInfoList\":[]}}" status-code=200 header="Content-Type:application/json"
+^https://(?:(?:beta-)?api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)/(?:client\.action|api)?\?(?:[^&#]*&)*functionId=getBubbleInfo(?:&|$) data-type=text data="{\"code\":\"0\",\"result\":[]}" status-code=200 header="Content-Type:application/json"
+^https://(?:(?:beta-)?api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)/(?:client\.action|api)?\?(?:[^&#]*&)*functionId=searchBoxWord(?:&|$) data-type=text data="{\"code\":\"0\",\"data\":[],\"list\":[]}" status-code=200 header="Content-Type:application/json"
+
+[Script]
+JD.Home = type=http-response,pattern=^https://(?:(?:beta-)?api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)/(?:client\.action|api)?\?(?:[^&#]*&)*functionId=(?:basicConfig|start|welcomeHome|personinfoBusiness|getTabHomeInfo|queryFloorDataForColor|hours_home|hours_feeds_(?:page|\d+)|wmHome|uniformRecommend\w*|jdDiscoveryFloorWithList|hotSearchTerms|videoHb_newCustomerHbLayer|qryAppBabelFloors|queryUpgradeMultiTab)(?:&|$),requires-body=1,max-size=2097152,timeout=8,engine=jsc,argument="顶栏保留特价=0&顶栏保留新品=0&我的保留钱包=0",script-path=mklsw-jd-v23-588ee6da30.js
+JD.Preferences = type=http-request,pattern=^https://pro\.m\.jd\.com/jdpure/,requires-body=1,max-size=65536,timeout=8,engine=webview,argument="顶栏保留特价=0&顶栏保留新品=0&我的保留钱包=0",script-path=mklsw-jd-v23-588ee6da30.js
+
+[MITM]
+hostname = %APPEND% api.m.jd.com, beta-api.m.jd.com, api-ai.jd.com, color.jddj.com, pro.m.jd.com, storage.360buyimg.com

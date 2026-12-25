@@ -1,0 +1,26 @@
+{
+  "mklsw-pdd-v15-89f297124a.js": {
+    "url": "https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/659e2b6bf14b229a54bdb20324551f2eec9b8eec/PDD/PDDPure.v15.js",
+    "sha256": "89f297124a70f9fbba9d663a58677dd23d8cbe658037c76bdee7399f8d098994"
+  },
+  "mklsw-jd-v23-588ee6da30.js": {
+    "url": "https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/659e2b6bf14b229a54bdb20324551f2eec9b8eec/JD/JDPure.v23.js",
+    "sha256": "588ee6da302b6e6a117e33425d84d8790caf437ee9a316d7ca44bf0cd5ddcd11"
+  },
+  "mklsw-bili-ad-req-0.7.5-47d002c07d.js": {
+    "url": "https://github.com/Biliverse/ADBlock/releases/download/v0.7.5/request.bundle.js",
+    "sha256": "47d002c07da40357110c8ae5406f117bc608812d075eb54a54b2cbd768ea5b1a"
+  },
+  "mklsw-bili-ad-res-0.7.5-e8768eb5c7.js": {
+    "url": "https://github.com/Biliverse/ADBlock/releases/download/v0.7.5/response.bundle.js",
+    "sha256": "e8768eb5c75bbfaea78f5798ac7827c431f81a61416a7877753f36dd36b9cb60"
+  },
+  "mklsw-bili-cdn-0.2.25-f52bd73add.js": {
+    "url": "https://github.com/Biliverse/Redirect/releases/download/v0.2.25/request.bundle.js",
+    "sha256": "f52bd73add6953cd3bc1484364e6feae803fbac14b15a1171568236ab5af9785"
+  },
+  "mklsw-bili-ui-0.5.13-f34238dce8.js": {
+    "url": "https://github.com/BiliUniverse/Enhanced/releases/download/v0.5.13/response.bundle.js",
+    "sha256": "f34238dce8fc4c525a371e934382d2241a6712a366de609892c710712808f445"
+  }
+}
