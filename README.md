@@ -10,6 +10,8 @@
 
 ## Surge 模块列表
 
+[自有固定版与回退说明](surge/stable/README.md) · 滴滴首页与券包过滤 1.0.0 · 高德极简 1.6.1。两款均可本地安装。滴滴固定版与下表的旧滴滴模块二选一。
+
 | 模块 | 订阅地址 | 说明 |
 |---|---|---|
 | 广告平台拦截器 | `https://raw.githubusercontent.com/mklsw/proxy/main/surge/ad-platform-block.sgmodule` | 移动端主流广告 SDK 与广告交易平台拦截（Surge 原生精炼版，已去重并剔除易误杀规则） |

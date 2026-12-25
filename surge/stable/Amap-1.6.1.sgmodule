@@ -1,0 +1,50 @@
+#!name=高德极简 · 1.6.1
+#!version=1.6.1
+#!date=2026-12-25
+#!desc=mklsw 1.6.1 · 高德地图 iOS 17.03.1。开屏与首页去推广，「我的」只保留地图常用入口。独立使用。
+#!category=mklsw
+#!system=ios
+#!arguments=fallback:2
+#!arguments-desc=fallback 填 2 启用极简模式的短时回退，1 使用原版 18 秒窗口，0 关闭。
+
+# 基于 1.6。两类开屏返回空广告列表。只对原 13 个精确地址的非 HTTP(S) TCP 443 生效。
+# 接口线索来自 nuvora、可莉、kokoryh 和 ddgksf2013，沿用 1.6 的接口范围。
+
+[Body Rewrite]
+# 首页 · 精简信息流和动态业务入口，处理可识别的底栏项，保留首页容器。
+http-response-jq ^https://(?:m5|m5-x|info)\.amap\.com/{1,2}ws/faas/amap-navigation/main-page/?(?:\?.*)?$ '. as $orig | try (if type == "object" and (.data | type) == "object" then (def identitytext: if type=="string" then . elif type=="object" then [.title,.name,.text,.label,.tabName,.dataType,.dataKey,.type,.bizName,.key,(if (.content|type)=="object" then .content.title else null end)] | map(select(type=="string")) | join("|") else "" end; def core: identitytext | test("收藏|常用地点|常用地址|回家|去公司|我的家|我的公司|地图|导航|路线|搜索|途经点|离线地图|favorite|favourite|bookmark|collect(ion)?(card|folder|list|entrance)|savedplace|navi(gation)?card|search(card|bar)|route(card|plan)|mapcard|commute|homeworkcard";"i"); def promo: identitytext | test("领券|优惠|现金|推荐|打车|顺风车|车主招募|叫车|代驾|精选|猜你|好友动态|福利|任务|红包|热榜|探店|长按说话|对话|探索|游戏|钱包|会员中心|广告|^(AI|Ai)$|(^|[|])ai([|]|$)|aichat|assistant|taxi|ridehailing|hitch|promotion|campaign|feedcard|recommend|activit|coupon|membertask|banner|marketing|reward|socialcard|adcard";"i"); def essential: (core and (promo|not)) or (identitytext | test("(^|[|])(登录|账号|设置|我的|首页|home|mine|settings|profile)([|]|$)|logincard|accountcard|settingscard";"i")); def navigation: if type=="array" and any(.[]; core or (identitytext | test("首页|(^|[|])home([|]|$)";"i"))) then map(select(essential or identitytext=="" or (identitytext | test("收藏|favorite|bookmark";"i")))) as $filtered | if ($filtered|length)>0 then $filtered else . end else . end; def tabs: reduce ["tabList","bottomTabs","tabs","bottomTabList"][] as $k (. ; if (.[$k]|type)=="array" then .[$k] |= navigation else . end); def cards: if type=="array" then map(select(if type!="object" then true else (identitytext=="") or essential or ((identitytext | test("MineNewBEntranceCard|快捷入口";"i")) and (promo|not)) end) | if type=="object" and (.content|type)=="object" and (identitytext | test("MineNewBEntranceCard|快捷入口";"i")) then reduce ["entranceList_1","entranceList_2","entranceList"][] as $key (. ; if (.content[$key]|type)=="array" then .content[$key] |= map(select(identitytext=="" or essential or (identitytext|test("(^|[|])(订单|我的订单|行程|我的行程|消息|通知)([|]|$)")))) else . end) else . end) else . end; .data |= (tabs | if (.cardList|type)=="array" then .cardList |= cards else . end) | if (.data.mapBizList|type)=="array" then .data.mapBizList |= map(select(essential or identitytext=="" or .dataKey?=="UserAssetsVirtualCard")) else . end | if (.data.pull3.msgs|type)=="array" then .data.pull3.msgs=[] else . end | del(.data.feedList,.data.recommendList,.data.bannerList,.data.activityList) | if (.data.mapBizList|type)=="array" then .data.mapBizList |= map( if type=="object" and .dataKey=="UserAssetsVirtualCard" and (.bizData.newIcon|type)=="object" then .bizData.newIcon = {"switch":"0",lottieUrl:"",icon:"",scheme:""} else . end) else . end) else . end) catch $orig'
+# 我的 · 只保留地图快捷入口，隐藏钱包与营销卡片。
+http-response-jq ^https://(?:m5|m5-x|info)\.amap\.com/{1,2}ws/shield/dsp/profile/index/nodefaas(?:v3)?/?(?:\?.*)?$ '. as $orig | try ( if type=="object" and (.data|type)=="object" and (.data.cardList|type)=="array" and (.code==null or .code==1 or .code=="1" or .code==0 or .code==200) then def entry: type=="object" and ([.name,.title,.text,.label,.bizName,.displayName,.entranceName,.showName,.entranceTitle,.subTitle,.mainTitle,.desc,.dataKey,.dataType] | map(strings) | any(test("^(收藏|收藏夹|家人地图|地图共建|地图小程序|常用地点|离线地图|常用地址|Favorite|Favorites|FamilyMap)$";"i"))); def group: type=="object" and ([.dataKey,.dataType,.title]|map(strings)|any(test("^(MineNewBEntranceCard(V[0-9]+)?(_[0-9]+)?|快捷入口)$"))); .data.cardList |= map(select(group) | if (.content|type)=="object" then reduce ["entranceList_1","entranceList_2","entranceList"][] as $key (.; if (.content[$key]|type)=="array" then .content[$key]|=map(select(entry)) else . end) else . end) | del(.data.wallet,.data.walletCard,.data.tipData,.data.feedList,.data.recommendList,.data.friendFeed,.data.activityList) else . end) catch $orig'
+# 启动配置 · 只处理明确的推广配置，不改导航引擎或定位。
+http-response-jq ^https://(?:m5|m5-x|info)\.amap\.com/{1,2}ws/shield/frogserver/aocs/updatable/1/?(?:\?.*)?$ '. as $orig | try (if type == "object" and (.data | type) == "object" then (del(.data.adVenueConfig, .data.EndNaviC3AdCard,.data.hotsaleConfig,.data.marketing_resource_config,.data.giftEntryConfig, .data.feedback_banner,.data.nearby_business_popup,.data.hotel_activity,.data.taxi_activity, .data.free_ride,.data.home_message_guide,.data.hotel_tipsicon,.data.sug_coupon_opt) | reduce ["splashscreen","splashview_config","SplashScreenControl"][] as $k (. ; if (.data[$k]|type)=="object" then .data[$k]={status:1,version:"",value:""} else del(.data[$k]) end) | reduce ["gd_notch_logo","home_business_position_config","his_input_tip"][] as $k (. ; if (.data[$k]|type)=="object" then .data[$k]={status:1,version:"",value:""} else . end)) else . end) catch $orig'
+# 搜索 · 去热词，保留实际输入。
+http-response-jq ^https://(?:m5|m5-x|info)\.amap\.com/{1,2}ws/shield/search/new_hotword/?(?:\?.*)?$ '. as $orig | try (if type == "object" and (.data | type) == "object" then (if (.data.header_hotword|type)=="array" then .data.header_hotword=[] else . end) else . end) catch $orig'
+# 搜索 · 保留历史和常用地点，不触碰 POI 结果。
+http-response-jq ^https://(?:m5|m5-x|info)\.amap\.com/{1,2}ws/shield/scene/recommend/?(?:\?.*)?$ '. as $orig | try (if type == "object" and (.data | type) == "object" then (del(.data.toolsRecommend,.data.hotList,.data.recommendList) | if (.data.shadingWords.data.regions.content|type)=="array" then .data.shadingWords.data.regions.content |= map(select(.=="quickLink" or .=="history" or .=="favorite")) else . end) else . end) catch $orig'
+# 首页 · 保留真实卡片，仅关闭扫街榜所在的虚拟资产图标。
+http-response-jq ^https://(?:m5|m5-x|info)\.amap\.com/{1,2}ws/faas/amap-navigation/main-page-aiqs/?(?:\?.*)?$ '. as $orig | try (if type == "object" and (.data | type) == "object" then (if (.data.mapBizList|type)=="array" then .data.mapBizList |= map( if type=="object" and .dataKey=="UserAssetsVirtualCard" and (.bizData.newIcon|type)=="object" then .bizData.newIcon = {"switch":"0",lottieUrl:"",icon:"",scheme:""} else . end) else . end) else . end) catch $orig'
+
+[Map Local]
+# 限定到具体资源。AI 对话、支付、订单、路线规划及收藏同步接口均不整域拦截。
+^https://(?:m5|m5-x|info|amap-aos-info-nogw)\.amap\.com/{1,2}ws/(?:valueadded|aos)/alimama/splash_screen(?:_rt)?/?(?:\?.*)?$ data-type=text data='{"code":1,"data":{"ad":[]}}' status-code=200 header="Content-Type:application/json|Cache-Control:no-store"
+^https://(?:m5|m5-x|info)\.amap\.com/{1,2}ws/faas/amap-navigation/main-page-assets/?(?:\?.*)?$ data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+^https://(?:m5|m5-x|info)\.amap\.com/{1,2}ws/shield/search_poi/tips_adv/?(?:\?.*)?$ data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+^https://(?:m5|m5-x|info)\.amap\.com/{1,2}ws/shield/search_business/process/marketingOperationStructured/?(?:\?.*)?$ data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+^https://(?:m5|m5-x|info)\.amap\.com/{1,2}ws/info_bff/rankingCard/?(?:\?.*)?$ data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+^https://(?:m5|m5-x|info)\.amap\.com/{1,2}ws/valueadded/weather/?(?:\?.*)?$ data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+^https://ai\.amap\.com/{1,2}v\d+/ai_rec/home_qs/?(?:\?.*)?$ data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+^https://ai\.amap\.com/{1,2}v1/ai_rec/home_explore/?(?:\?.*)?$ data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+^https://m5-zb\.amap\.com/{1,2}ws/promotion-web/resource(?:/home)?/?(?:\?.*)?$ data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+
+[URL Rewrite]
+^https?://(?:m5|m5-x|info)\.amap\.com/{1,2}ws/asa/ads_attribution/?(?:\?.*)?$ - reject
+
+[MITM]
+hostname = %APPEND% m5.amap.com, m5-x.amap.com, info.amap.com, ai.amap.com, m5-zb.amap.com, amap-aos-info-nogw.amap.com
+
+[Script]
+AmapStartGuard = type=rule,script-path=amap-guard-1.6.1.js,argument="{{{fallback}}}",timeout=1
+
+[Rule]
+AND,((DOMAIN,gaode-acs.m.taobao.com),(SCRIPT,AmapStartGuard)),DIRECT
+AND,((DEST-PORT,443),(PROTOCOL,TCP),(NOT,((PROTOCOL,HTTPS))),(NOT,((PROTOCOL,HTTP))),(OR,((IP-CIDR,59.82.9.141/32,no-resolve),(IP-CIDR,59.82.9.198/32,no-resolve),(IP-CIDR,59.82.9.226/32,no-resolve),(IP-CIDR,59.82.9.170/32,no-resolve),(IP-CIDR,59.82.43.6/32,no-resolve),(IP-CIDR,59.82.43.109/32,no-resolve),(IP-CIDR,59.82.9.17/32,no-resolve),(IP-CIDR,47.246.72.6/32,no-resolve),(IP-CIDR,47.246.72.71/32,no-resolve),(IP-CIDR,47.246.72.77/32,no-resolve),(IP-CIDR,47.246.72.140/32,no-resolve),(IP-CIDR,47.246.72.167/32,no-resolve),(IP-CIDR,47.246.72.238/32,no-resolve))),(SCRIPT,AmapStartGuard)),REJECT
