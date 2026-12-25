@@ -41,3 +41,5 @@ RULE-SET,https://raw.githubusercontent.com/mklsw/proxy/main/surge/cindy.list,DIR
 
 > 采集方法：Surge 连接日志提取域名 → Surge DNS 解析获取 CNAME 链与真实 IP → GeoIP/whois 归属确认。
 > 第三方 AI 服务（Anthropic/OpenAI 等）流量经 model-access.cindy.app 转发，不在此列。
+
+[个人精简版与隐私规则](surge/personal/README.md) · 隐私保护、淘宝、闲鱼、脉脉和阿里云盘。

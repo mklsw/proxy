@@ -1,0 +1,18 @@
+#!name=脉脉精简 · 1.0.0 · GitHub
+#!desc=处理开屏和信息流中明确标注的广告。保留职位、推荐、评论、礼物和支付状态。
+#!version=1.0.0
+#!date=2026-12-25
+#!system=ios
+#!category=应用精简
+#!author=mklsw
+
+# 接口线索参考 RuCu6、可莉。仅在设备内使用 Surge 原生映射和 jq。
+
+[Map Local]
+^https://(?:h3\.)?open\.taou\.com/maimai/adshow(?:[/?]|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+
+[Body Rewrite]
+http-response-jq ^https://(?:h3\.)?open\.taou\.com/maimai/(?:feed|gossip)/v[0-9]+/(?:focus_feed|gossip_detail_comment|feed_detail_comments?|detail_recommend_feeds)(?:[/?]|$) 'if (try (.feeds|type) catch null)=="array" then .feeds |= map(select((try ((.isAd == true or .is_ad == true or .isAd == 1 or .is_ad == 1 or .type == "ad" or .cardType == "ad" or .type == "advertisement") or .card_type == "ad" or .feed_type == "ad") catch false)|not)) else . end | if (try (.data.feeds|type) catch null)=="array" then .data.feeds |= map(select((try ((.isAd == true or .is_ad == true or .isAd == 1 or .is_ad == 1 or .type == "ad" or .cardType == "ad" or .type == "advertisement") or .card_type == "ad" or .feed_type == "ad") catch false)|not)) else . end | if (try (.data.list|type) catch null)=="array" then .data.list |= map(select((try ((.isAd == true or .is_ad == true or .isAd == 1 or .is_ad == 1 or .type == "ad" or .cardType == "ad" or .type == "advertisement") or .card_type == "ad" or .feed_type == "ad") catch false)|not)) else . end | if (try (.comments|type) catch null)=="array" then .comments |= map(select((try ((.isAd == true or .is_ad == true or .isAd == 1 or .is_ad == 1 or .type == "ad" or .cardType == "ad" or .type == "advertisement") or .card_type == "ad" or .feed_type == "ad") catch false)|not)) else . end | if (try (.data.comments|type) catch null)=="array" then .data.comments |= map(select((try ((.isAd == true or .is_ad == true or .isAd == 1 or .is_ad == 1 or .type == "ad" or .cardType == "ad" or .type == "advertisement") or .card_type == "ad" or .feed_type == "ad") catch false)|not)) else . end | if (try (.data.cards|type) catch null)=="array" then .data.cards |= map(select((try ((.isAd == true or .is_ad == true or .isAd == 1 or .is_ad == 1 or .type == "ad" or .cardType == "ad" or .type == "advertisement") or .card_type == "ad" or .feed_type == "ad") catch false)|not)) else . end'
+
+[MITM]
+hostname = %APPEND% open.taou.com, h3.open.taou.com

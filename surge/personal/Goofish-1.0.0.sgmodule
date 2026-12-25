@@ -1,0 +1,20 @@
+#!name=闲鱼精简 · 1.0.0 · GitHub
+#!desc=过滤开屏、首页广告、搜索营销位。保留聊天、发布、个人工具与完整订单详情。
+#!version=1.0.0
+#!date=2026-12-25
+#!system=ios
+#!category=应用精简
+#!author=mklsw
+
+# 接口线索参考 RuCu6、可莉。仅在设备内使用 Surge 原生映射和 jq。
+
+[Map Local]
+^https://acs\.m\.goofish\.com/gw/mtop\.(?:taobao\.idlecommerce\.splash\.ads|taobao\.idlemtopsearch\.search\.shade)(?:[/?]|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+
+[Body Rewrite]
+http-response-jq ^https://acs\.m\.goofish\.com/gw/mtop\.taobao\.(?:idlehome\.home\.(?:nextfresh|newitem\.page|community)|idlehome\.widget\.refresh\.get|idle\.fun\.follow\.feed\.list|idle\.local\.home|idle\.home\.whale\.modulet)(?:[/?]|$) 'if (try (.data.sections|type) catch null)=="array" then .data.sections |= map(select((try ((.isAd == true or .is_ad == true or .isAd == 1 or .is_ad == 1 or .type == "ad" or .cardType == "ad" or .type == "advertisement") or .template.cardEnum == "ads" or .data.clickParam.args.cardType == "mamaAD" or .data.clickParam.args.cardType == "homeMultiBanner" or .data.clickParam.args.cardType == "banner") catch false)|not)) else . end | if (try (.data.homeTopList|type) catch null)=="array" then .data.homeTopList |= map(select((try ((.isAd == true or .is_ad == true or .isAd == 1 or .is_ad == 1 or .type == "ad" or .cardType == "ad" or .type == "advertisement") or .template.cardEnum == "ads" or .data.clickParam.args.cardType == "mamaAD" or .data.clickParam.args.cardType == "homeMultiBanner" or .data.clickParam.args.cardType == "banner") catch false)|not)) else . end | if (try (.data.feedsList|type) catch null)=="array" then .data.feedsList |= map(select((try ((.isAd == true or .is_ad == true or .isAd == 1 or .is_ad == 1 or .type == "ad" or .cardType == "ad" or .type == "advertisement") or .template.cardEnum == "ads" or .data.clickParam.args.cardType == "mamaAD" or .data.clickParam.args.cardType == "homeMultiBanner" or .data.clickParam.args.cardType == "banner") catch false)|not)) else . end | if (try (.data.container.sections|type) catch null)=="array" then .data.container.sections |= map(select((try ((.isAd == true or .is_ad == true or .isAd == 1 or .is_ad == 1 or .type == "ad" or .cardType == "ad" or .type == "advertisement") or .template.cardEnum == "ads" or .data.clickParam.args.cardType == "mamaAD" or .data.clickParam.args.cardType == "homeMultiBanner" or .data.clickParam.args.cardType == "banner") catch false)|not)) else . end'
+http-response-jq ^https://g-acs\.m\.goofish\.com/gw/mtop\.taobao\.idlemtopsearch\.search(?:[/?]|$) 'if (try (.data.resultList|type) catch null)=="array" then .data.resultList |= map(select((try ((.isAd == true or .is_ad == true or .isAd == 1 or .is_ad == 1 or .type == "ad" or .cardType == "ad" or .type == "advertisement") or .data.item.main.exContent.dislikeFeedback.clickParam.args.bizType == "ad") catch false)|not)) else . end'
+http-response-jq ^https://acs\.m\.goofish\.com/gw/mtop\.taobao\.idlemtopsearch\.search\.discover(?:[/?]|$) 'if (try (.data.resultList|type) catch null)=="array" then .data.resultList |= map(select((try ((.isAd == true or .is_ad == true or .isAd == 1 or .is_ad == 1 or .type == "ad" or .cardType == "ad" or .type == "advertisement") or .type == "MarketHotSpot") catch false)|not)) else . end'
+
+[MITM]
+hostname = %APPEND% acs.m.goofish.com, g-acs.m.goofish.com

@@ -1,0 +1,20 @@
+#!name=淘宝精简 · 1.0.0 · GitHub
+#!desc=定向处理开屏、广告位与营销楼层。保留购物车、订单、支付及普通商品。
+#!version=1.0.0
+#!date=2026-12-25
+#!system=ios
+#!category=应用精简
+#!author=mklsw
+
+# 接口线索参考 RuCu6、可莉。仅在设备内使用 Surge 原生映射和 jq。
+
+[Map Local]
+^https://acs\.m\.taobao\.com/gw/mtop\.(?:alibaba\.advertisementservice\.getadv|film\.mtopadvertiseapi\.queryadvertise|o2o\.ad\.gateway\.get|fliggy\.crm\.screen\.(?:allresource|predict))(?:[/?]|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+^https://guide-acs\.m\.taobao\.com/gw/mtop\.taobao\.(?:wireless\.home\.splash\.awesome\.get|volvo\.secondfloor\.getconfig)(?:[/?]|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+^https://acs\.m\.taobao\.com/gw/mtop\.taobao\.idle\.home\.welcome(?:[/?]|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+
+[Body Rewrite]
+http-response-jq ^https://guide-acs\.m\.taobao\.com/gw/mtop\.taobao\.(?:cloudvideo\.video\.query|wireless\.home\.newface\.awesome\.get)(?:[/?]|$) 'if (try (.data.items|type) catch null)=="array" then .data.items |= map(select((try ((.isAd == true or .is_ad == true or .isAd == 1 or .is_ad == 1 or .type == "ad" or .cardType == "ad" or .type == "advertisement")) catch false)|not)) else . end | if (try (.data.sections|type) catch null)=="array" then .data.sections |= map(select((try ((.isAd == true or .is_ad == true or .isAd == 1 or .is_ad == 1 or .type == "ad" or .cardType == "ad" or .type == "advertisement")) catch false)|not)) else . end | if (try (.data.list|type) catch null)=="array" then .data.list |= map(select((try ((.isAd == true or .is_ad == true or .isAd == 1 or .is_ad == 1 or .type == "ad" or .cardType == "ad" or .type == "advertisement")) catch false)|not)) else . end | if (try (.data.resources|type) catch null)=="array" then .data.resources |= map(select((try ((.isAd == true or .is_ad == true or .isAd == 1 or .is_ad == 1 or .type == "ad" or .cardType == "ad" or .type == "advertisement")) catch false)|not)) else . end'
+
+[MITM]
+hostname = %APPEND% acs.m.taobao.com, guide-acs.m.taobao.com

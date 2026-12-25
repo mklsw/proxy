@@ -1,0 +1,18 @@
+#!name=阿里云盘精简 · 1.0.0 · GitHub
+#!desc=仅过滤营销组件。保留顶部文件夹、文件操作与账号状态，不拦网段。
+#!version=1.0.0
+#!date=2026-12-25
+#!system=ios
+#!category=应用精简
+#!author=mklsw
+
+# 接口线索参考 RuCu6、可莉。仅在设备内使用 Surge 原生映射和 jq。
+
+[Map Local]
+^https://member\.alipan\.com/v2/activity/sign_in_luckyBottle(?:[/?]|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+
+[Body Rewrite]
+http-response-jq ^https://(?:(?:biz)?api\.alipan\.com/apps/v[0-9]+/users?/home/(?:news|widgets)|member\.alipan\.com/v1/users/onboard_list)(?:[/?]|$) 'if (try (.items|type) catch null)=="array" then .items |= map(select((try ((.isAd == true or .is_ad == true or .isAd == 1 or .is_ad == 1 or .type == "ad" or .cardType == "ad" or .type == "advertisement") or .type == "ad_banner" or .type == "promotion_banner") catch false)|not)) else . end | if (try (.widgets|type) catch null)=="array" then .widgets |= map(select((try ((.isAd == true or .is_ad == true or .isAd == 1 or .is_ad == 1 or .type == "ad" or .cardType == "ad" or .type == "advertisement") or .type == "ad_banner" or .type == "promotion_banner") catch false)|not)) else . end | if (try (.data.items|type) catch null)=="array" then .data.items |= map(select((try ((.isAd == true or .is_ad == true or .isAd == 1 or .is_ad == 1 or .type == "ad" or .cardType == "ad" or .type == "advertisement") or .type == "ad_banner" or .type == "promotion_banner") catch false)|not)) else . end | if (try (.data.widgets|type) catch null)=="array" then .data.widgets |= map(select((try ((.isAd == true or .is_ad == true or .isAd == 1 or .is_ad == 1 or .type == "ad" or .cardType == "ad" or .type == "advertisement") or .type == "ad_banner" or .type == "promotion_banner") catch false)|not)) else . end | if (try (.data.list|type) catch null)=="array" then .data.list |= map(select((try ((.isAd == true or .is_ad == true or .isAd == 1 or .is_ad == 1 or .type == "ad" or .cardType == "ad" or .type == "advertisement") or .type == "ad_banner" or .type == "promotion_banner") catch false)|not)) else . end | if (try (.list|type) catch null)=="array" then .list |= map(select((try ((.isAd == true or .is_ad == true or .isAd == 1 or .is_ad == 1 or .type == "ad" or .cardType == "ad" or .type == "advertisement") or .type == "ad_banner" or .type == "promotion_banner") catch false)|not)) else . end'
+
+[MITM]
+hostname = %APPEND% api.alipan.com, bizapi.alipan.com, member.alipan.com
