@@ -1,0 +1,21 @@
+#!name=微信文章与外链 · 1.0.2 · GitHub
+#!desc=公众号广告、关联推荐及外链提示。按视频 CDN 域名匹配 HTTPS 与 QUIC 443，使用现有微信策略。
+#!version=1.0.2
+#!date=2026-12-25
+#!category=mklsw
+#!system=ios
+#!author=mklsw
+# 接口参考 RuCu6、zZPiglet。不解密视频，不改写聊天内容。
+
+[Rule]
+# 依赖主配置中的「💬 WeChat」。同时匹配直连 IP 时的 TLS SNI，不固定地址或扩大到整个微信域名。
+AND,((DEST-PORT,443),(OR,((PROTOCOL,QUIC),(PROTOCOL,HTTPS))),(DOMAIN,sni.cdn.wechat.com,extended-matching)),💬 WeChat
+
+[Map Local]
+^https://mp\.weixin\.qq\.com/mp/(?:getappmsgad|cps_product_info|masonryfeed|relatedarticle|relatedsearchword)(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+
+[Script]
+WX.LinkNotice = type=http-response,pattern=^https://(?:weixin110\.qq\.com|security\.wechat\.com)/cgi-bin/mmspamsupport-bin/newredirectconfirmcgi\?,requires-body=1,max-size=524288,timeout=3,engine=jsc,script-path=https://raw.githubusercontent.com/mklsw/proxy/5b21f45ab33ac4c1b551eeaad826338d9dce495d/surge/stable/wx-link-1.0.0.js,script-update-interval=-1
+
+[MITM]
+hostname = %APPEND% mp.weixin.qq.com, weixin110.qq.com, security.wechat.com
