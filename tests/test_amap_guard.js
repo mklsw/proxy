@@ -27,3 +27,33 @@ test('47.246.72.77',false);
 test('59.82.9.141',false);
 test('59.82.9.141',true,'1',true);
 console.log('guard tests passed')
+
+// Minimal mode can extend only the exact hosts seen at startup.
+const store = new Map();
+function run(hostname, expected, arg = '2') {
+  const answers = [];
+  vm.runInNewContext(code, {
+    $request: {hostname}, $argument: arg,
+    $persistentStore: {read: k => store.get(k), write: (v,k) => store.set(k,v)},
+    Date: {now: () => now}, setTimeout: f => f(), $done: r => answers.push(r.matched),
+  });
+  assert.deepEqual(answers, [expected]);
+}
+now = 200000;
+run('gaode-acs.m.taobao.com', false);
+run('59.82.9.141', true);
+run('47.246.72.77', true);
+now += 18000;
+run('59.82.9.141', true);
+run('59.82.9.141', false, '1');
+run('59.82.9.141', false, '0');
+run('59.82.9.17', false);
+run('47.246.72.77', false);
+now += 161999;
+run('59.82.9.141', true);
+now++;
+run('59.82.9.141', false);
+run('gaode-acs.m.taobao.com', false);
+now += 18000;
+run('59.82.9.141', false);
+console.log('minimal mode tests passed');
