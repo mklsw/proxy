@@ -8,7 +8,7 @@ import subprocess
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1] / 'surge' / 'personal'
-MODULES = {p.stem.split('-')[0]: p.read_text() for p in ROOT.glob('*.sgmodule')}
+MODULES = {p.stem.split('-')[0]: p.read_text() for p in sorted(ROOT.glob('*.sgmodule'))}
 
 
 def filters(app):
@@ -28,11 +28,12 @@ class Personal(unittest.TestCase):
     def test_manifest(self):
         expected = {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
                     for p in ROOT.glob('*.sgmodule')}
-        self.assertEqual(len(expected), 5)
+        self.assertEqual(len(expected), 6)
         self.assertEqual(expected, {file: digest for digest, file in
                          (l.split() for l in (ROOT / 'SHA256SUMS').read_text().splitlines())})
         for file in expected:
-            self.assertIn('personal-v1.0.0/surge/personal/' + file, (ROOT / 'README.md').read_text())
+            tag = 'privacy-v1.0.1' if file == 'Privacy-1.0.1.sgmodule' else 'personal-v1.0.0'
+            self.assertIn(tag + '/surge/personal/' + file, (ROOT / 'README.md').read_text())
 
     def test_minimal_access(self):
         for app, text in MODULES.items():
@@ -46,7 +47,9 @@ class Personal(unittest.TestCase):
         rules = MODULES['Privacy']
         self.assertNotIn('[MITM]', rules)
         self.assertEqual(set(re.findall('^DOMAIN,([^,]+),REJECT,extended-matching,pre-matching$', rules, re.M)),
-                         {'audid-api.taobao.com','adashx.m.taobao.com','h-adashx.ut.taobao.com','ut.taobao.com'})
+                         {'audid-api.taobao.com','adashx.m.taobao.com','h-adashx.ut.taobao.com','ut.taobao.com',
+                          'track.mm.taou.com','app-sentry.taou.com'})
+        self.assertTrue(rules.startswith('#!name=隐私保护 · 1.0.1 · GitHub'))
 
     @unittest.skipUnless(shutil.which('jq'), 'requires jq')
     def test_guarded_filters(self):
