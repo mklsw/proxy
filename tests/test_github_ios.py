@@ -13,14 +13,18 @@ class FixedGitHub(unittest.TestCase):
         stable = ROOT / 'stable'
         pinned = json.loads((stable / 'dependencies.json').read_text())
         entries = (directory / 'SHA256SUMS').read_text().splitlines()
-        self.assertEqual(len(entries), 9)
+        self.assertEqual(len(entries), 11)
         self.assertEqual({line.split()[1] for line in entries},
-                         {p.name for p in directory.glob('*.sgmodule')})
+                         {p.name for p in directory.iterdir() if p.suffix in ('.sgmodule', '.js')})
         for line in entries:
             digest, file = line.split()
             candidate = (directory / file).read_bytes()
             self.assertEqual(hashlib.sha256(candidate).hexdigest(), digest)
+            if file == 'bili-ip-1.0.2.js':
+                self.assertIn(f'bili-v1.0.2/surge/github/{file}', (directory / 'Bili-1.0.2.sgmodule').read_text())
+                continue
             tag = {
+                'Bili-1.0.2.sgmodule': 'bili-v1.0.2',
                 'Bili-1.0.1.sgmodule': 'bili-v1.0.1',
                 'JD-1.0.1.sgmodule': 'jd-v1.0.1',
                 'WeChat-1.0.2.sgmodule': 'wechat-v1.0.2',
@@ -45,6 +49,18 @@ class FixedGitHub(unittest.TestCase):
                 else:
                     self.assertEqual(rules, ['AND,((DEST-PORT,443),(OR,((PROTOCOL,QUIC),'
                                              '(PROTOCOL,HTTPS))),(DOMAIN,sni.cdn.wechat.com,extended-matching)),💬 WeChat'])
+                continue
+            if file == 'Bili-1.0.2.sgmodule':
+                old = (directory / 'Bili-1.0.1.sgmodule').read_text()
+                text = candidate.decode()
+                self.assertIn('#!version=1.0.2', text.splitlines())
+                self.assertIn('&Bottom=home,dynamic,我的Bottom&', text)
+                self.assertNotIn('*:8000', text)
+                self.assertIn('222.73.154.194:8000', text)
+                self.assertNotIn('180.153.161.210:8000', text)
+                self.assertEqual(text.count('Bili.IPVideo = '), 1)
+                self.assertEqual(re.sub(r'^Bili\.IPVideo = .*\n', '', text.split('[Map Local]')[1],
+                                        flags=re.M), old.split('[Map Local]')[1])
                 continue
             if file == 'Bili-1.0.1.sgmodule':
                 previous = (directory / 'Bili-1.0.0.sgmodule').read_text()
