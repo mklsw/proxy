@@ -13,7 +13,7 @@ class FixedGitHub(unittest.TestCase):
         stable = ROOT / 'stable'
         pinned = json.loads((stable / 'dependencies.json').read_text())
         entries = (directory / 'SHA256SUMS').read_text().splitlines()
-        self.assertEqual(len(entries), 14)
+        self.assertEqual(len(entries), 16)
         self.assertEqual({line.split()[1] for line in entries},
                          {p.name for p in directory.iterdir() if p.suffix in ('.sgmodule', '.js')})
         for line in entries:
@@ -26,6 +26,7 @@ class FixedGitHub(unittest.TestCase):
                               (directory / f'Bili-{version}.sgmodule').read_text())
                 continue
             tag = {
+                'Bili-1.0.4.sgmodule': 'bili-v1.0.4',
                 'Bili-1.0.3.sgmodule': 'bili-v1.0.3',
                 'Bili-1.0.2.sgmodule': 'bili-v1.0.2',
                 'Bili-1.0.1.sgmodule': 'bili-v1.0.1',
@@ -52,6 +53,38 @@ class FixedGitHub(unittest.TestCase):
                 else:
                     self.assertEqual(rules, ['AND,((DEST-PORT,443),(OR,((PROTOCOL,QUIC),'
                                              '(PROTOCOL,HTTPS))),(DOMAIN,sni.cdn.wechat.com,extended-matching)),💬 WeChat'])
+                continue
+            if file == 'Bili-1.0.4.sgmodule':
+                from scripts.build_bili_104 import build
+                text = candidate.decode()
+                old = (directory / 'Bili-1.0.3.sgmodule').read_text()
+                self.assertIn('#!version=1.0.4', text.splitlines())
+                self.assertIn('&Bottom=home,dynamic,我的Bottom&', text)
+                for unwanted in ('[Rule]', '[General]', '[Host]', '[DNS]', 'REJECT',
+                                 'dns.google', 'DEST-PORT', 'bilivideo.', 'force-http-engine-hosts',
+                                 'Bili.IPVideo', 'Bili.MCDN', 'Bili.CDN', 'bili-v1.0.3/'):
+                    self.assertNotIn(unwanted, text)
+                self.assertEqual(old.split('[Map Local]')[1].split('[Script]')[0],
+                                 text.split('[Map Local]')[1].split('[Script]')[0])
+                def scripts(profile):
+                    return {line.split(' =')[0]: line for line in profile.splitlines()
+                            if line.startswith('Bili.')}
+                before, after = scripts(old), scripts(text)
+                self.assertEqual(set(after), (set(before) - {'Bili.IPVideo', 'Bili.MCDN', 'Bili.CDN'})
+                                 | {'Bili.Preload'})
+                for label in before.keys() & after.keys():
+                    if label in {'Bili.Index', 'Bili.Detail', 'Bili.Player', 'Bili.Timeline', 'Bili.Search'}:
+                        self.assertEqual(before[label].split('script-path=')[0], after[label].split('script-path=')[0])
+                        self.assertIn('/bili-response-1.0.4.js,script-update-interval=-1', after[label])
+                    else:
+                        self.assertEqual(before[label], after[label])
+                bundle = (directory / 'bili-response-1.0.4.js').read_bytes()
+                start = bundle.index(b'function ri(){')
+                optimizer = bundle[start:bundle.index(b'\n', start)]
+                self.assertEqual(hashlib.sha256(optimizer).hexdigest(),
+                                 'fd8907e82b4a0a0164eef5da28e1e9df8b4e2cd0d1c1be3f056634c5c556d546')
+                self.assertEqual(build(optimizer.decode()), bundle)
+                self.assertNotIn(b'mklsw.bili.backups', bundle)
                 continue
             if file == 'Bili-1.0.3.sgmodule':
                 text = candidate.decode()

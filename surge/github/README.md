@@ -5,7 +5,7 @@
 | 模块 | 固定版本地址 |
 |---|---|
 | 高德极简 · 1.6.1 · GitHub | [复制模块链接](https://raw.githubusercontent.com/mklsw/proxy/ios-github-v1/surge/github/Amap-1.6.1.sgmodule) |
-| 哔哩哔哩精简 · 1.0.3 · GitHub | [复制模块链接](https://raw.githubusercontent.com/mklsw/proxy/bili-v1.0.3/surge/github/Bili-1.0.3.sgmodule) |
+| 哔哩哔哩精简 · 1.0.4 · GitHub | [复制模块链接](https://raw.githubusercontent.com/mklsw/proxy/bili-v1.0.4/surge/github/Bili-1.0.4.sgmodule) |
 | 滴滴首页与券包过滤 · 1.0.0 · GitHub | [复制模块链接](https://raw.githubusercontent.com/mklsw/proxy/ios-github-v1/surge/github/DiDi-1.0.0.sgmodule) |
 | 京东精简 · 1.0.1 · GitHub | [复制模块链接](https://raw.githubusercontent.com/mklsw/proxy/jd-v1.0.1/surge/github/JD-1.0.1.sgmodule) |
 | 拼多多精简 · 1.0.0 · GitHub | [复制模块链接](https://raw.githubusercontent.com/mklsw/proxy/ios-github-v1/surge/github/PDD-1.0.0.sgmodule) |
@@ -14,6 +14,12 @@
 京东 1.0.1 保留首页精简。对主 API 的非 HTTPS TCP 443 使用 REJECT-DROP，减少快速重试。部分内容会等待约十秒，首页可能先显示缓存。测试 API 和 HTTPS 过滤范围不变。需要恢复原回退方式可使用 [JD 1.0.0](https://raw.githubusercontent.com/mklsw/proxy/ios-github-v1/surge/github/JD-1.0.0.sgmodule)。
 
 微信 1.0.2 需要主配置已有「💬 WeChat」策略组。只将 sni.cdn.wechat.com 的 QUIC 与 HTTPS 443 交给该组，包含 IP 连接的 TLS SNI 匹配。规则无法区分复用这个主机名的其他媒体。未额外解密视频或配置固定 IP。若不使用此策略组，请选 [WeChat 1.0.0](https://raw.githubusercontent.com/mklsw/proxy/ios-github-v1/surge/github/WeChat-1.0.0.sgmodule)。
+
+B 站 1.0.4 保持原去广告参数和「首页、动态、我的」底栏。只启用 1.0.4，等脚本就绪后完全退出 B 站再打开。播放、推荐、动态、搜索、热门及历史记录中的预加载地址使用 [Sparkle 5e580b2](https://github.com/kokoryh/Sparkle/blob/5e580b289d59233aed42cd5ec2bb0df1a673a0c1/src/utils/bilibili.ts#L210-L343) 的 CDN 逻辑。它会按音视频轨道给主备链接排序，把部分链接改成腾讯云镜像，并将识别到的 MCDN 完整地址交给 proxy-tf-all-ws.bilivideo.com。与该版本原逻辑相同，部分改写使用明文 HTTP，链路上可能看到包含签名参数的地址。
+
+只改播放接口或预加载返回的链接。没有端口封锁、DNS 拦截、裸 IP 强制 HTTP 解析、额外 CDN 解密或逐段探测，不再读写 1.0.3 的备用地址缓存。若播放器绕过返回地址自行连接 IP，这个版本不再拦截该连接。复测请核对实际承载下载字节的域名。需要回退时停用 1.0.4 并启用 [B 站 1.0.3](https://raw.githubusercontent.com/mklsw/proxy/bili-v1.0.3/surge/github/Bili-1.0.3.sgmodule)。
+
+1.0.4 的合并响应脚本采用 [GPL-3.0](licenses/Sparkle-GPL-3.0.txt)。[构建说明、选址源码和适配代码](../../scripts/bili104/) 列出固定依赖及验证方法。其他版本与独立脚本沿用各自许可。
 
 B 站 1.0.3 试用版支持普通和带 `_hr1` 等标记的 m4s 分段。去广告设置和「首页、动态、我的」沿用 1.0.2。新版不再拼接腾讯云地址或发起 HEAD 探测。在 PlayViewUnite 响应里，如果主地址为 IP 或 MCDN 域名的 8000 端口，优先采用同轨、同路径、未过期的 B 站 UPOS 备用链接，原地址保留在候选列表中。已测高速 IP 保持不变。若播放器随后自行分配裸 IP，沿用原来的 HTTP 解析范围，按分段路径查找原始备用链接，保留 Range。连续重试同一范围时尝试下一条，再回到原地址。未提供符合条件的备用链接时保持原请求。不会拦截全部 8000 端口。
 
