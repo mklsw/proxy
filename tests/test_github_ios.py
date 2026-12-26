@@ -13,17 +13,20 @@ class FixedGitHub(unittest.TestCase):
         stable = ROOT / 'stable'
         pinned = json.loads((stable / 'dependencies.json').read_text())
         entries = (directory / 'SHA256SUMS').read_text().splitlines()
-        self.assertEqual(len(entries), 11)
+        self.assertEqual(len(entries), 14)
         self.assertEqual({line.split()[1] for line in entries},
                          {p.name for p in directory.iterdir() if p.suffix in ('.sgmodule', '.js')})
         for line in entries:
             digest, file = line.split()
             candidate = (directory / file).read_bytes()
             self.assertEqual(hashlib.sha256(candidate).hexdigest(), digest)
-            if file == 'bili-ip-1.0.2.js':
-                self.assertIn(f'bili-v1.0.2/surge/github/{file}', (directory / 'Bili-1.0.2.sgmodule').read_text())
+            if file.endswith('.js'):
+                version = file.rsplit('-', 1)[1].removesuffix('.js')
+                self.assertIn(f'bili-v{version}/surge/github/{file}',
+                              (directory / f'Bili-{version}.sgmodule').read_text())
                 continue
             tag = {
+                'Bili-1.0.3.sgmodule': 'bili-v1.0.3',
                 'Bili-1.0.2.sgmodule': 'bili-v1.0.2',
                 'Bili-1.0.1.sgmodule': 'bili-v1.0.1',
                 'JD-1.0.1.sgmodule': 'jd-v1.0.1',
@@ -49,6 +52,23 @@ class FixedGitHub(unittest.TestCase):
                 else:
                     self.assertEqual(rules, ['AND,((DEST-PORT,443),(OR,((PROTOCOL,QUIC),'
                                              '(PROTOCOL,HTTPS))),(DOMAIN,sni.cdn.wechat.com,extended-matching)),💬 WeChat'])
+                continue
+            if file == 'Bili-1.0.3.sgmodule':
+                text = candidate.decode()
+                old = (directory / 'Bili-1.0.2.sgmodule').read_text()
+                def unchanged(profile):
+                    return [line.split('script-path=')[0] if line.startswith('Bili.Player =') else line
+                            for line in profile.splitlines()
+                            if not line.startswith(('#!', 'Bili.IPVideo ='))]
+                self.assertEqual(unchanged(text), unchanged(old))
+                self.assertIn('&Bottom=home,dynamic,我的Bottom&', text)
+                self.assertEqual(text.count('Bili.IPVideo ='), 1)
+                self.assertIn('#!version=1.0.3', text.splitlines())
+                from scripts.build_bili_player import build
+                bundle = (directory / 'bili-player-1.0.3.js').read_bytes()
+                original = bundle[bundle.index(b'console.log("Date: '):]
+                original = original.replace(b'mklswRecord(m,B),', b'').replace(b'mklswRecord(null,B),', b'')
+                self.assertEqual(build(original), bundle)
                 continue
             if file == 'Bili-1.0.2.sgmodule':
                 old = (directory / 'Bili-1.0.1.sgmodule').read_text()

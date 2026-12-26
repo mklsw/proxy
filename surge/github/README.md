@@ -5,7 +5,7 @@
 | 模块 | 固定版本地址 |
 |---|---|
 | 高德极简 · 1.6.1 · GitHub | [复制模块链接](https://raw.githubusercontent.com/mklsw/proxy/ios-github-v1/surge/github/Amap-1.6.1.sgmodule) |
-| 哔哩哔哩精简 · 1.0.2 · GitHub | [复制模块链接](https://raw.githubusercontent.com/mklsw/proxy/bili-v1.0.2/surge/github/Bili-1.0.2.sgmodule) |
+| 哔哩哔哩精简 · 1.0.3 · GitHub | [复制模块链接](https://raw.githubusercontent.com/mklsw/proxy/bili-v1.0.3/surge/github/Bili-1.0.3.sgmodule) |
 | 滴滴首页与券包过滤 · 1.0.0 · GitHub | [复制模块链接](https://raw.githubusercontent.com/mklsw/proxy/ios-github-v1/surge/github/DiDi-1.0.0.sgmodule) |
 | 京东精简 · 1.0.1 · GitHub | [复制模块链接](https://raw.githubusercontent.com/mklsw/proxy/jd-v1.0.1/surge/github/JD-1.0.1.sgmodule) |
 | 拼多多精简 · 1.0.0 · GitHub | [复制模块链接](https://raw.githubusercontent.com/mklsw/proxy/ios-github-v1/surge/github/PDD-1.0.0.sgmodule) |
@@ -14,6 +14,12 @@
 京东 1.0.1 保留首页精简。对主 API 的非 HTTPS TCP 443 使用 REJECT-DROP，减少快速重试。部分内容会等待约十秒，首页可能先显示缓存。测试 API 和 HTTPS 过滤范围不变。需要恢复原回退方式可使用 [JD 1.0.0](https://raw.githubusercontent.com/mklsw/proxy/ios-github-v1/surge/github/JD-1.0.0.sgmodule)。
 
 微信 1.0.2 需要主配置已有「💬 WeChat」策略组。只将 sni.cdn.wechat.com 的 QUIC 与 HTTPS 443 交给该组，包含 IP 连接的 TLS SNI 匹配。规则无法区分复用这个主机名的其他媒体。未额外解密视频或配置固定 IP。若不使用此策略组，请选 [WeChat 1.0.0](https://raw.githubusercontent.com/mklsw/proxy/ios-github-v1/surge/github/WeChat-1.0.0.sgmodule)。
+
+B 站 1.0.3 试用版支持普通和带 `_hr1` 等标记的 m4s 分段。去广告设置和「首页、动态、我的」沿用 1.0.2。新版不再拼接腾讯云地址或发起 HEAD 探测。在 PlayViewUnite 响应里，如果主地址为 IP 或 MCDN 域名的 8000 端口，优先采用同轨、同路径、未过期的 B 站 UPOS 备用链接，原地址保留在候选列表中。已测高速 IP 保持不变。若播放器随后自行分配裸 IP，沿用原来的 HTTP 解析范围，按分段路径查找原始备用链接，保留 Range。连续重试同一范围时尝试下一条，再回到原地址。未提供符合条件的备用链接时保持原请求。不会拦截全部 8000 端口。
+
+为跨脚本匹配，最多 32 条分段记录保存在本机 Surge 的 `mklsw.bili.backups.v103`，每条最多两个带签名的链接。只使用 15 分钟内且未到期的记录，过期项随下一次写入清理。请勿分享该存储内容。回退时停用 1.0.3，再启用 [B 站 1.0.2](https://raw.githubusercontent.com/mklsw/proxy/bili-v1.0.2/surge/github/Bili-1.0.2.sgmodule)。
+
+播放响应脚本基于 [Biliverse ADBlock v0.7.5](https://github.com/Biliverse/ADBlock/releases/tag/v0.7.5) 的 response.bundle.js。原始文件的 SHA-256 见 [依赖清单](../stable/dependencies.json)，许可见 [licenses](licenses)。从仓库根目录运行 `python3 scripts/build_bili_player.py /path/to/response.bundle.js` 可重新生成。运行 `node tests/test_bili_103.js` 测试播放器响应、去广告、备用链接和回退。
 
 B 站 1.0.2 试用版保留 1.0.1 的去广告和三项底栏。对 8 个已知 IPv4 地址的 8000 端口启用 HTTP 解析，其他地址仅处理 Surge 已识别且 URL 显式带 8000 端口的请求。仅处理带 B 站播放器标识和签名参数、按字节范围下载的 /v1/resource/upgcxcode/ 音视频分段，保留已观察到的高速节点。无全局端口拦截或新增解密域名。
 
